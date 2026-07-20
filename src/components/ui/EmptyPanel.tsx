@@ -1,30 +1,25 @@
 import { motion, useReducedMotion } from "motion/react";
 import type { LucideIcon } from "lucide-react";
+import styles from "./EmptyPanel.module.css";
 
-type EmptyPanelProps = {
+type Props = {
   icon: LucideIcon;
   title: string;
   description: string;
-  compact?: boolean;
 };
 
-export function EmptyPanel({
-  icon: Icon,
-  title,
-  description,
-  compact = false,
-}: EmptyPanelProps) {
+export function EmptyPanel({ icon: Icon, title, description }: Props) {
   const reduceMotion = useReducedMotion();
 
   return (
     <motion.div
-      className={`empty-panel${compact ? " empty-panel--compact" : ""}`}
-      initial={reduceMotion ? false : { opacity: 0, y: 10 }}
+      className={styles.panel}
+      initial={reduceMotion ? false : { opacity: 0, y: 6 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
+      transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
     >
-      <span className="empty-panel__icon">
-        <Icon size={20} strokeWidth={1.6} />
+      <span className={styles.icon}>
+        <Icon size={19} strokeWidth={1.6} />
       </span>
       <div>
         <strong>{title}</strong>

@@ -1,4 +1,4 @@
-import { motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import {
   Heart,
   House,
@@ -8,16 +8,18 @@ import {
   Settings,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
+import clsx from "clsx";
 import { useUiStore } from "../../stores/uiStore";
 import type { ViewId } from "../../types/navigation";
+import styles from "./Sidebar.module.css";
 
-type NavigationItem = {
+type Item = {
   id: ViewId;
   label: string;
   icon: LucideIcon;
 };
 
-const navigation: NavigationItem[] = [
+const items: Item[] = [
   { id: "home", label: "Home", icon: House },
   { id: "library", label: "Library", icon: Images },
   { id: "favorites", label: "Favorites", icon: Heart },
@@ -26,70 +28,81 @@ const navigation: NavigationItem[] = [
 
 export function Sidebar() {
   const activeView = useUiStore((state) => state.activeView);
-  const sidebarCollapsed = useUiStore((state) => state.sidebarCollapsed);
+  const collapsed = useUiStore((state) => state.sidebarCollapsed);
   const setActiveView = useUiStore((state) => state.setActiveView);
   const toggleSidebar = useUiStore((state) => state.toggleSidebar);
   const reduceMotion = useReducedMotion();
 
   return (
     <motion.aside
-      className="sidebar"
-      animate={{ width: sidebarCollapsed ? 68 : 184 }}
+      className={styles.sidebar}
+      data-collapsed={collapsed}
+      animate={{ width: collapsed ? 64 : 174 }}
       transition={
         reduceMotion
           ? { duration: 0 }
-          : { type: "spring", stiffness: 380, damping: 38 }
+          : { type: "spring", stiffness: 390, damping: 39 }
       }
     >
-      <nav className="sidebar__nav" aria-label="Main navigation">
-        {navigation.map(({ id, label, icon: Icon }) => {
+      <nav className={styles.navigation} aria-label="Main navigation">
+        {items.map(({ id, label, icon: Icon }) => {
           const active = activeView === id;
 
           return (
             <motion.button
               key={id}
-              className={`nav-item${active ? " nav-item--active" : ""}`}
+              className={clsx(styles.item, active && styles.active)}
               type="button"
-              aria-current={active ? "page" : undefined}
               aria-label={label}
-              title={sidebarCollapsed ? label : undefined}
-              whileHover={reduceMotion ? undefined : { x: 1 }}
+              aria-current={active ? "page" : undefined}
+              title={collapsed ? label : undefined}
               whileTap={reduceMotion ? undefined : { scale: 0.985 }}
               onClick={() => setActiveView(id)}
             >
               {active && (
                 <motion.span
-                  className="nav-item__active"
-                  layoutId="active-navigation"
+                  className={styles.highlight}
+                  layoutId="sidebar-highlight"
                   transition={
                     reduceMotion
                       ? { duration: 0 }
-                      : { type: "spring", stiffness: 460, damping: 40 }
+                      : { type: "spring", stiffness: 470, damping: 42 }
                   }
                 />
               )}
 
-              <Icon className="nav-item__icon" size={17} strokeWidth={1.7} />
-              {!sidebarCollapsed && (
-                <span className="nav-item__label">{label}</span>
-              )}
+              <Icon className={styles.icon} size={17} strokeWidth={1.7} />
+
+              <AnimatePresence initial={false}>
+                {!collapsed && (
+                  <motion.span
+                    className={styles.label}
+                    initial={reduceMotion ? false : { opacity: 0, x: -4 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={{ opacity: 0, x: -3 }}
+                    transition={{ duration: 0.14 }}
+                  >
+                    {label}
+                  </motion.span>
+                )}
+              </AnimatePresence>
             </motion.button>
           );
         })}
       </nav>
 
       <button
-        className="sidebar-toggle"
+        className={styles.collapse}
         type="button"
-        aria-label={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
-        title={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+        aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+        title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
         onClick={toggleSidebar}
       >
-        {sidebarCollapsed ? (
-          <PanelLeftOpen size={16} strokeWidth={1.7} />
+        {collapsed ? (
+          <PanelLeftOpen size={16} />
         ) : (
           <>
-            <PanelLeftClose size={16} strokeWidth={1.7} />
+            <PanelLeftClose size={16} />
             <span>Collapse</span>
           </>
         )}

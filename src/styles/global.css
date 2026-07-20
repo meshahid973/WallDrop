@@ -11,16 +11,15 @@ body,
   height: 100%;
   margin: 0;
   overflow: hidden;
-  background: var(--background);
+  background: var(--black);
 }
 
 body {
   min-width: 900px;
   min-height: 600px;
-  color: var(--text-primary);
+  color: var(--text);
   user-select: none;
   -webkit-font-smoothing: antialiased;
-  text-rendering: optimizeLegibility;
 }
 
 button,
@@ -45,17 +44,17 @@ input {
 button:focus-visible,
 input:focus-visible,
 select:focus-visible {
-  outline: 2px solid rgba(255, 255, 255, 0.48);
+  outline: 2px solid rgb(255 255 255 / 42%);
   outline-offset: 2px;
 }
 
 ::selection {
   color: #000;
-  background: rgba(255, 255, 255, 0.86);
+  background: #eee;
 }
 
 ::-webkit-scrollbar {
-  width: 10px;
+  width: 9px;
 }
 
 ::-webkit-scrollbar-track {
@@ -65,11 +64,16 @@ select:focus-visible {
 ::-webkit-scrollbar-thumb {
   border: 3px solid transparent;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.13);
+  background: rgb(255 255 255 / 12%);
   background-clip: padding-box;
 }
 
-::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.2);
-  background-clip: padding-box;
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

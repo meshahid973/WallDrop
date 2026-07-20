@@ -1,10 +1,11 @@
 import { useCallback, useEffect } from "react";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { Minus, Square, X } from "lucide-react";
+import styles from "./TitleBar.module.css";
 
 const appWindow = getCurrentWindow();
 
-async function safelyRun(action: () => Promise<void>) {
+async function runWindowAction(action: () => Promise<void>) {
   try {
     await action();
   } catch (error) {
@@ -14,61 +15,46 @@ async function safelyRun(action: () => Promise<void>) {
 
 export function TitleBar() {
   useEffect(() => {
-    void safelyRun(() => appWindow.setDecorations(false));
+    void runWindowAction(() => appWindow.setDecorations(false));
   }, []);
 
   const minimize = useCallback(() => {
-    void safelyRun(() => appWindow.minimize());
+    void runWindowAction(() => appWindow.minimize());
   }, []);
 
-  const toggleMaximize = useCallback(() => {
-    void safelyRun(() => appWindow.toggleMaximize());
+  const maximize = useCallback(() => {
+    void runWindowAction(() => appWindow.toggleMaximize());
   }, []);
 
   const close = useCallback(() => {
-    void safelyRun(() => appWindow.close());
+    void runWindowAction(() => appWindow.close());
   }, []);
 
   return (
-    <header className="titlebar" data-tauri-drag-region>
-      <div className="titlebar__identity" data-tauri-drag-region>
-        <span className="brand-mark" aria-hidden="true">
-          <span />
-        </span>
-        <span className="titlebar__name" data-tauri-drag-region>
-          WallDrop
-        </span>
+    <header
+      className={styles.bar}
+      data-tauri-drag-region
+      onDoubleClick={maximize}
+    >
+      <div className={styles.identity} data-tauri-drag-region>
+        <span className={styles.mark} aria-hidden="true" />
+        <span data-tauri-drag-region>WallDrop</span>
       </div>
 
-      <div className="titlebar__controls">
-        <button
-          className="window-control"
-          type="button"
-          aria-label="Minimize WallDrop"
-          title="Minimize"
-          onClick={minimize}
-        >
-          <Minus size={14} strokeWidth={1.6} />
+      <div className={styles.controls}>
+        <button type="button" aria-label="Minimize" onClick={minimize}>
+          <Minus size={14} />
         </button>
-
-        <button
-          className="window-control"
-          type="button"
-          aria-label="Maximize or restore WallDrop"
-          title="Maximize or restore"
-          onClick={toggleMaximize}
-        >
-          <Square size={11} strokeWidth={1.6} />
+        <button type="button" aria-label="Maximize or restore" onClick={maximize}>
+          <Square size={11} />
         </button>
-
         <button
-          className="window-control window-control--close"
+          className={styles.close}
           type="button"
-          aria-label="Close WallDrop"
-          title="Close"
+          aria-label="Close"
           onClick={close}
         >
-          <X size={15} strokeWidth={1.6} />
+          <X size={15} />
         </button>
       </div>
     </header>

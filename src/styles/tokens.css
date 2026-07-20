@@ -1,37 +1,32 @@
 :root {
   color-scheme: dark;
 
-  --background: #000000;
-  --surface-1: #070707;
-  --surface-2: #0b0b0b;
-  --surface-3: #111111;
-  --surface-hover: #151515;
-  --surface-active: #1a1a1a;
+  --black: #000;
+  --surface: #060606;
+  --surface-raised: #0a0a0a;
+  --surface-hover: #101010;
 
-  --border-subtle: rgba(255, 255, 255, 0.065);
-  --border-medium: rgba(255, 255, 255, 0.1);
-  --border-strong: rgba(255, 255, 255, 0.15);
+  --border: rgb(255 255 255 / 6%);
+  --border-strong: rgb(255 255 255 / 11%);
 
-  --text-primary: #f5f5f5;
-  --text-secondary: #a0a0a0;
-  --text-tertiary: #686868;
+  --text: #f4f4f4;
+  --text-secondary: #919191;
+  --text-muted: #575757;
 
-  --accent: #f2f2f2;
-  --accent-contrast: #090909;
-  --success: #84d6a1;
-  --danger: #ff6f75;
+  --radius-sm: 9px;
+  --radius-md: 14px;
+  --radius-lg: 18px;
 
-  --titlebar-height: 38px;
-  --radius-small: 9px;
-  --radius-medium: 14px;
-  --radius-large: 20px;
-
-  --shadow-window: 0 20px 80px rgba(0, 0, 0, 0.55);
-  --shadow-card: 0 16px 50px rgba(0, 0, 0, 0.24);
+  --titlebar-height: 36px;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --shadow: 0 20px 60px rgb(0 0 0 / 48%);
 
   font-family:
-    Inter, "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system,
-    BlinkMacSystemFont, sans-serif;
+    "Segoe UI Variable Text",
+    "Segoe UI Variable",
+    "Segoe UI",
+    system-ui,
+    sans-serif;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
 }

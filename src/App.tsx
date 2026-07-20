@@ -8,48 +8,45 @@ import { HomeView } from "./features/home/HomeView";
 import { LibraryView } from "./features/library/LibraryView";
 import { SettingsView } from "./features/settings/SettingsView";
 import { useUiStore } from "./stores/uiStore";
-import "./App.css";
+import styles from "./App.module.css";
 
-const viewComponents = {
+const views = {
   home: HomeView,
   library: LibraryView,
   favorites: FavoritesView,
   settings: SettingsView,
 };
 
-function App() {
+export default function App() {
   const activeView = useUiStore((state) => state.activeView);
   const notice = useUiStore((state) => state.notice);
   const clearNotice = useUiStore((state) => state.clearNotice);
   const reduceMotion = useReducedMotion();
-
-  const ActiveView = viewComponents[activeView];
+  const ActiveView = views[activeView];
 
   useEffect(() => {
-    if (!notice) {
-      return;
-    }
+    if (!notice) return;
 
     const timeout = window.setTimeout(clearNotice, 2200);
     return () => window.clearTimeout(timeout);
   }, [clearNotice, notice]);
 
   return (
-    <div className="app-shell">
+    <div className={styles.shell}>
       <TitleBar />
 
-      <div className="app-body">
+      <div className={styles.body}>
         <Sidebar />
 
-        <main className="content">
-          <AnimatePresence mode="wait">
+        <main className={styles.content}>
+          <AnimatePresence mode="wait" initial={false}>
             <motion.div
               key={activeView}
-              className="view-stage"
-              initial={reduceMotion ? false : { opacity: 0, y: 4 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={reduceMotion ? undefined : { opacity: 0, y: -3 }}
-              transition={{ duration: 0.18, ease: "easeOut" }}
+              className={styles.stage}
+              initial={reduceMotion ? false : { opacity: 0, x: 8 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={reduceMotion ? undefined : { opacity: 0, x: -5 }}
+              transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
             >
               <ActiveView />
             </motion.div>
@@ -60,20 +57,18 @@ function App() {
       <AnimatePresence>
         {notice && (
           <motion.div
-            className="notice"
+            className={styles.notice}
             role="status"
-            initial={reduceMotion ? false : { opacity: 0, y: 10 }}
+            initial={reduceMotion ? false : { opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 7 }}
+            exit={{ opacity: 0, y: 6 }}
             transition={{ duration: 0.18 }}
           >
-            <Info size={15} strokeWidth={1.7} />
-            <span>{notice.message}</span>
+            <Info size={15} />
+            {notice.message}
           </motion.div>
         )}
       </AnimatePresence>
     </div>
   );
 }
-
-export default App;

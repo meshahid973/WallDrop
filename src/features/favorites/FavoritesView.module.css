@@ -1,0 +1,21 @@
+.page {
+  width: 100%;
+  max-width: 1260px;
+  min-height: 100%;
+  margin: 0 auto;
+  padding: 38px clamp(30px, 4vw, 56px) 54px;
+}
+
+.canvas {
+  display: grid;
+  min-height: 420px;
+  place-items: center;
+  padding: 32px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+
+.canvas > div {
+  width: min(100%, 490px);
+}
