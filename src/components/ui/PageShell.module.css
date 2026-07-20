@@ -1,0 +1,11 @@
+.page {
+  width: 100%;
+  max-width: 1380px;
+  min-height: 100%;
+  margin: 0 auto;
+  padding: 42px clamp(34px, 4.3vw, 68px) 60px;
+}
+
+.narrow {
+  max-width: 1040px;
+}

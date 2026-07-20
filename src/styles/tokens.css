@@ -2,31 +2,52 @@
   color-scheme: dark;
 
   --black: #000;
-  --surface: #060606;
-  --surface-raised: #0a0a0a;
-  --surface-hover: #101010;
-
-  --border: rgb(255 255 255 / 6%);
-  --border-strong: rgb(255 255 255 / 11%);
-
-  --text: #f4f4f4;
-  --text-secondary: #919191;
-  --text-muted: #575757;
-
-  --radius-sm: 9px;
-  --radius-md: 14px;
-  --radius-lg: 18px;
-
+  --surface: #070707;
+  --surface-raised: #0c0c0c;
+  --surface-hover: #121212;
+  --border: rgb(255 255 255 / 7%);
+  --border-strong: rgb(255 255 255 / 13%);
+  --text: #f6f5f1;
+  --text-secondary: #a6a39d;
+  --text-muted: #66645f;
+  --accent: #d9ff43;
+  --accent-2: #ff7848;
+  --accent-ink: #0b0d06;
+  --poster: #d9ff43;
+  --poster-ink: #11150a;
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 22px;
   --titlebar-height: 36px;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-  --shadow: 0 20px 60px rgb(0 0 0 / 48%);
+  --font-ui: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --font-display: "Segoe UI Variable Display", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
 
-  font-family:
-    "Segoe UI Variable Text",
-    "Segoe UI Variable",
-    "Segoe UI",
-    system-ui,
-    sans-serif;
+  font-family: var(--font-ui);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
+}
+
+[data-theme="cobalt"] {
+  --accent: #5b6cff;
+  --accent-2: #36d9ff;
+  --accent-ink: #fff;
+  --poster: #4655f6;
+  --poster-ink: #fff;
+}
+
+[data-theme="sunset"] {
+  --accent: #ff7048;
+  --accent-2: #ffb02e;
+  --accent-ink: #160805;
+  --poster: #ff7048;
+  --poster-ink: #160805;
+}
+
+[data-theme="paper"] {
+  --accent: #f2efe7;
+  --accent-2: #aeb8c0;
+  --accent-ink: #0a0a0a;
+  --poster: #ece8de;
+  --poster-ink: #0b0b0b;
 }

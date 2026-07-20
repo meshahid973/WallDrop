@@ -1,35 +1,46 @@
 .panel {
   display: flex;
-  min-height: 118px;
+  min-height: 122px;
   align-items: center;
   justify-content: center;
-  gap: 12px;
-  padding: 20px;
+  gap: 13px;
+  padding: 22px;
   border: 1px dashed var(--border-strong);
-  border-radius: 12px;
-  background: rgb(255 255 255 / 0.8%);
+  border-radius: 13px;
+  background: rgb(255 255 255 / 1%);
 }
 
 .icon {
   display: grid;
-  width: 36px;
-  height: 36px;
+  width: 38px;
+  height: 38px;
   flex: 0 0 auto;
   place-items: center;
-  border: 1px solid var(--border);
-  border-radius: 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: 11px;
+  background: var(--surface-raised);
   color: var(--text-muted);
+}
+
+.panel[data-tone="accent"] .icon {
+  border-color: color-mix(in srgb, var(--accent) 28%, transparent);
+  color: var(--accent);
+}
+
+.panel[data-tone="warm"] .icon {
+  border-color: color-mix(in srgb, var(--accent-2) 28%, transparent);
+  color: var(--accent-2);
 }
 
 .panel strong {
-  color: #c8c8c8;
-  font-size: 10px;
-  font-weight: 620;
+  color: #d2d0ca;
+  font-size: 11px;
+  font-weight: 650;
 }
 
 .panel p {
-  margin: 4px 0 0;
+  margin: 5px 0 0;
   color: var(--text-muted);
   font-size: 9px;
-  line-height: 1.5;
+  line-height: 1.55;
 }

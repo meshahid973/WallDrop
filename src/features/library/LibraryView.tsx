@@ -1,78 +1,82 @@
-import { useState } from "react";
-import { motion, useReducedMotion } from "motion/react";
+import { useMemo, useState } from "react";
 import { ImagePlus, Images, Search } from "lucide-react";
 import { ActionButton } from "../../components/ui/ActionButton";
 import { EmptyPanel } from "../../components/ui/EmptyPanel";
 import { PageHeader } from "../../components/ui/PageHeader";
-import { useUiStore } from "../../stores/uiStore";
+import { PageShell } from "../../components/ui/PageShell";
+import { WallpaperGrid } from "../../components/wallpaper/WallpaperGrid";
+import { useWallpaperImport } from "../../hooks/useWallpaperImport";
+import { useSettingsStore } from "../../stores/settingsStore";
+import { useWallpaperStore } from "../../stores/wallpaperStore";
+import type { OrientationFilter } from "../../types/wallpaper";
 import styles from "./LibraryView.module.css";
-
-type Filter = "all" | "landscape" | "portrait";
 
 export function LibraryView() {
   const [query, setQuery] = useState("");
-  const [filter, setFilter] = useState<Filter>("all");
-  const showNotice = useUiStore((state) => state.showNotice);
-  const reduceMotion = useReducedMotion();
+  const [filter, setFilter] = useState<OrientationFilter>("all");
+  const wallpapers = useWallpaperStore((state) => state.wallpapers);
+  const setPreview = useWallpaperStore((state) => state.setPreview);
+  const toggleFavorite = useWallpaperStore((state) => state.toggleFavorite);
+  const removeWallpaper = useWallpaperStore((state) => state.removeWallpaper);
+  const confirmDelete = useSettingsStore((state) => state.confirmDelete);
+  const { importing, pickWallpapers } = useWallpaperImport();
+
+  const visible = useMemo(() => wallpapers.filter((wallpaper) => {
+    const matchesQuery = wallpaper.name.toLowerCase().includes(query.trim().toLowerCase());
+    const landscape = wallpaper.width >= wallpaper.height;
+    const matchesFilter = filter === "all" || (filter === "landscape" ? landscape : !landscape);
+    return matchesQuery && matchesFilter;
+  }), [filter, query, wallpapers]);
+
+  function remove(id: string) {
+    if (confirmDelete && !window.confirm("Remove this wallpaper from WallDrop?")) return;
+    void removeWallpaper(id);
+  }
 
   return (
-    <div className={styles.page}>
+    <PageShell>
       <PageHeader
+        kicker="Collection"
         title="Library"
-        description="Everything you import stays on this device."
+        description={`${wallpapers.length} wallpaper${wallpapers.length === 1 ? "" : "s"}, stored locally.`}
         action={
-          <ActionButton
-            variant="primary"
-            icon={<ImagePlus size={16} />}
-            onClick={() => showNotice("Native importing is the next phase.")}
-          >
-            Import
+          <ActionButton variant="primary" icon={<ImagePlus size={16} />} onClick={() => void pickWallpapers()}>
+            {importing ? "Importing…" : "Import"}
           </ActionButton>
         }
       />
 
-      <motion.div
-        className={styles.toolbar}
-        initial={reduceMotion ? false : { opacity: 0, y: 6 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.28 }}
-      >
+      <div className={styles.toolbar}>
         <label className={styles.search}>
           <Search size={16} />
-          <input
-            type="search"
-            value={query}
-            placeholder="Search wallpapers"
-            aria-label="Search wallpapers"
-            onChange={(event) => setQuery(event.target.value)}
-          />
+          <input value={query} placeholder="Search wallpapers" onChange={(event) => setQuery(event.target.value)} />
         </label>
-
         <div className={styles.filters}>
-          {(["all", "landscape", "portrait"] as Filter[]).map((value) => (
-            <button
-              key={value}
-              className={filter === value ? styles.selected : undefined}
-              type="button"
-              onClick={() => setFilter(value)}
-            >
+          {(["all", "landscape", "portrait"] as OrientationFilter[]).map((value) => (
+            <button key={value} className={filter === value ? styles.selected : undefined} onClick={() => setFilter(value)}>
               {value}
             </button>
           ))}
         </div>
-      </motion.div>
+      </div>
 
-      <section className={styles.canvas}>
-        <EmptyPanel
-          icon={Images}
-          title={query ? `No results for “${query}”` : "Your library is empty"}
-          description={
-            query
-              ? "Try another filename after importing wallpapers."
-              : "Import an image to begin your collection."
-          }
+      {visible.length ? (
+        <WallpaperGrid
+          wallpapers={visible}
+          onPreview={setPreview}
+          onFavorite={(id) => void toggleFavorite(id)}
+          onDelete={remove}
         />
-      </section>
-    </div>
+      ) : (
+        <section className={styles.empty}>
+          <EmptyPanel
+            icon={Images}
+            title={wallpapers.length ? "No matching wallpapers" : "Your library is empty"}
+            description={wallpapers.length ? "Try another search or orientation." : "Import images or drop them anywhere into the window."}
+            tone="accent"
+          />
+        </section>
+      )}
+    </PageShell>
   );
 }

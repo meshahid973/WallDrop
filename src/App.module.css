@@ -15,9 +15,7 @@
   min-width: 0;
   flex: 1;
   overflow: hidden;
-  background:
-    radial-gradient(circle at 78% 8%, rgb(255 255 255 / 2.5%), transparent 28%),
-    var(--black);
+  background: var(--black);
 }
 
 .stage {
@@ -28,19 +26,19 @@
 
 .notice {
   position: fixed;
-  right: 18px;
-  bottom: 18px;
+  right: 20px;
+  bottom: 20px;
   z-index: 100;
   display: flex;
-  max-width: 340px;
-  min-height: 38px;
+  max-width: 390px;
+  min-height: 40px;
   align-items: center;
-  gap: 8px;
-  padding: 9px 12px;
+  gap: 9px;
+  padding: 10px 13px;
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-sm);
-  background: rgb(12 12 12 / 96%);
+  background: #0d0d0d;
   color: var(--text-secondary);
-  box-shadow: var(--shadow);
+  box-shadow: 0 20px 60px rgb(0 0 0 / 55%);
   font-size: 11px;
 }

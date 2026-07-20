@@ -2,93 +2,104 @@ import { motion, useReducedMotion } from "motion/react";
 import { ArrowRight, ImagePlus, Images } from "lucide-react";
 import { ActionButton } from "../../components/ui/ActionButton";
 import { EmptyPanel } from "../../components/ui/EmptyPanel";
-import { PageHeader } from "../../components/ui/PageHeader";
+import { PageShell } from "../../components/ui/PageShell";
+import { WallpaperGrid } from "../../components/wallpaper/WallpaperGrid";
+import { useWallpaperImport } from "../../hooks/useWallpaperImport";
+import { wallpaperAssetUrl } from "../../native/wallpapers";
+import { useSettingsStore } from "../../stores/settingsStore";
 import { useUiStore } from "../../stores/uiStore";
+import { useWallpaperStore } from "../../stores/wallpaperStore";
 import styles from "./HomeView.module.css";
 
 export function HomeView() {
   const setActiveView = useUiStore((state) => state.setActiveView);
-  const showNotice = useUiStore((state) => state.showNotice);
+  const wallpapers = useWallpaperStore((state) => state.wallpapers);
+  const setPreview = useWallpaperStore((state) => state.setPreview);
+  const toggleFavorite = useWallpaperStore((state) => state.toggleFavorite);
+  const removeWallpaper = useWallpaperStore((state) => state.removeWallpaper);
+  const confirmDelete = useSettingsStore((state) => state.confirmDelete);
+  const { importing, pickWallpapers } = useWallpaperImport();
   const reduceMotion = useReducedMotion();
+  const current = wallpapers[0];
+  const recent = wallpapers.slice(0, 4);
+
+  function remove(id: string) {
+    if (confirmDelete && !window.confirm("Remove this wallpaper from WallDrop?")) return;
+    void removeWallpaper(id);
+  }
 
   return (
-    <div className={styles.page}>
-      <PageHeader
-        title="Your wallpapers."
-        description="A quiet, local home for every desktop background you keep."
-      />
-
+    <PageShell>
       <motion.section
         className={styles.hero}
-        initial={reduceMotion ? false : { opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
+        initial={reduceMotion ? false : "hidden"}
+        animate="visible"
+        variants={{ visible: { transition: { staggerChildren: 0.07 } } }}
       >
-        <div className={styles.copy}>
-          <span>WallDrop</span>
-          <h2>A cleaner desktop starts here.</h2>
-          <p>
-            Import an image, keep it organized and switch your wallpaper
-            without leaving the app.
-          </p>
-
+        <motion.div
+          className={styles.copy}
+          variants={{ hidden: { opacity: 0, y: 18 }, visible: { opacity: 1, y: 0 } }}
+        >
+          <span>Local wallpaper manager</span>
+          <h1>Imagine a desktop worth looking at.</h1>
+          <p>Import, organize and preview every wallpaper from one focused native app.</p>
           <div className={styles.actions}>
             <ActionButton
               variant="primary"
               icon={<ImagePlus size={16} />}
-              onClick={() => showNotice("Native importing is the next phase.")}
+              onClick={() => void pickWallpapers()}
             >
-              Import wallpaper
+              {importing ? "Importing…" : "Import wallpapers"}
             </ActionButton>
-
-            <ActionButton
-              icon={<ArrowRight size={15} />}
-              onClick={() => setActiveView("library")}
-            >
+            <ActionButton icon={<ArrowRight size={15} />} onClick={() => setActiveView("library")}>
               Open library
             </ActionButton>
           </div>
-        </div>
+        </motion.div>
 
         <motion.div
-          className={styles.preview}
-          aria-hidden="true"
-          animate={reduceMotion ? undefined : { y: [0, -4, 0] }}
-          transition={
-            reduceMotion
-              ? undefined
-              : { duration: 6, repeat: Infinity, ease: "easeInOut" }
-          }
+          className={styles.poster}
+          variants={{ hidden: { opacity: 0, scale: 0.96 }, visible: { opacity: 1, scale: 1 } }}
+          transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
         >
-          <span className={styles.sun} />
-          <span className={styles.ridgeBack} />
-          <span className={styles.ridgeFront} />
+          {current ? (
+            <img src={wallpaperAssetUrl(current.thumbnailPath)} alt="" />
+          ) : (
+            <div className={styles.art} aria-hidden="true">
+              <span className={styles.circle} />
+              <span className={styles.board} />
+              <span className={styles.track} />
+            </div>
+          )}
+          <strong>{current ? current.name : "DROP · ORGANIZE · SWITCH"}</strong>
         </motion.div>
       </motion.section>
 
-      <motion.section
-        className={styles.library}
-        initial={reduceMotion ? false : { opacity: 0, y: 8 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.08, duration: 0.34 }}
-      >
+      <section className={styles.librarySection}>
         <div className={styles.sectionHeader}>
           <div>
             <span>Library</span>
-            <h3>Recently added</h3>
+            <h2>Recently added</h2>
           </div>
-          <button type="button" onClick={() => setActiveView("library")}>
-            View all
-            <ArrowRight size={14} />
-          </button>
+          <button type="button" onClick={() => setActiveView("library")}>View all <ArrowRight size={14} /></button>
         </div>
 
-        <EmptyPanel
-          icon={Images}
-          title="No wallpapers yet"
-          description="Your imported images will appear here."
-        />
-      </motion.section>
-    </div>
+        {recent.length ? (
+          <WallpaperGrid
+            wallpapers={recent}
+            onPreview={setPreview}
+            onFavorite={(id) => void toggleFavorite(id)}
+            onDelete={remove}
+          />
+        ) : (
+          <EmptyPanel
+            icon={Images}
+            title="Drop your first wallpaper"
+            description="You can import multiple images or drag them anywhere into WallDrop."
+            tone="accent"
+          />
+        )}
+      </section>
+    </PageShell>
   );
 }

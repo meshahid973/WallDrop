@@ -1,0 +1,56 @@
+.backdrop {
+  position: fixed;
+  inset: var(--titlebar-height) 0 0;
+  z-index: 90;
+  display: grid;
+  place-items: center;
+  padding: 28px;
+  background: rgb(0 0 0 / 74%);
+  opacity: 1;
+  transition: opacity var(--modal-close-dur) ease;
+}
+
+.backdrop[data-closing="true"] {
+  opacity: 0;
+}
+
+.modal {
+  position: relative;
+  width: min(100%, 460px);
+  max-height: calc(100vh - 100px);
+  overflow: hidden;
+  border: 1px solid var(--border-strong);
+  border-radius: 20px;
+  background: var(--surface-raised);
+  box-shadow: 0 34px 100px rgb(0 0 0 / 68%);
+}
+
+.modal[data-wide="true"] {
+  width: min(100%, 1020px);
+}
+
+.close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 5;
+  display: grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: rgb(0 0 0 / 28%);
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition:
+    color 150ms ease,
+    background-color 150ms ease,
+    transform 150ms var(--ease-out);
+}
+
+.close:hover {
+  color: var(--text);
+  background: rgb(255 255 255 / 7%);
+  transform: rotate(4deg);
+}

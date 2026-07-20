@@ -4,38 +4,38 @@
   flex-direction: column;
   justify-content: space-between;
   overflow: hidden;
-  padding: 12px 8px 10px;
+  padding: 14px 9px 11px;
   border-right: 1px solid var(--border);
-  background: #020202;
+  background: #030303;
 }
 
 .navigation {
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 4px;
 }
 
 .item {
   position: relative;
   display: flex;
   width: 100%;
-  height: 38px;
+  height: 40px;
   align-items: center;
-  gap: 10px;
+  gap: 11px;
   overflow: hidden;
-  padding: 0 11px;
+  padding: 0 12px;
   border: 0;
-  border-radius: var(--radius-sm);
+  border-radius: 11px;
   background: transparent;
-  color: #6d6d6d;
+  color: #76746f;
   font-size: 11px;
-  font-weight: 570;
+  font-weight: 590;
   text-align: left;
   white-space: nowrap;
   cursor: pointer;
   transition:
-    color 150ms ease,
-    background-color 150ms ease;
+    color 160ms ease,
+    background-color 160ms ease;
 }
 
 .sidebar[data-collapsed="true"] .item {
@@ -44,27 +44,54 @@
 }
 
 .item:hover {
-  color: #cfcfcf;
-  background: rgb(255 255 255 / 3%);
+  color: #d8d6d0;
+  background: rgb(255 255 255 / 3.5%);
+}
+
+.item:hover .icon {
+  transform: translateX(2px);
 }
 
 .active {
-  color: #f0f0f0;
+  color: var(--text);
 }
 
 .highlight {
   position: absolute;
   inset: 0;
-  border: 1px solid var(--border);
+  border: 1px solid color-mix(in srgb, var(--accent) 18%, transparent);
   border-radius: inherit;
-  background: rgb(255 255 255 / 5.5%);
+  background:
+    linear-gradient(90deg, color-mix(in srgb, var(--accent) 11%, transparent), transparent 72%),
+    rgb(255 255 255 / 3%);
+}
+
+.highlight::before {
+  position: absolute;
+  top: 10px;
+  bottom: 10px;
+  left: 0;
+  width: 2px;
+  border-radius: 999px;
+  background: var(--accent);
+  content: "";
 }
 
 .icon,
 .label {
   position: relative;
   z-index: 1;
+}
+
+.icon {
   flex: 0 0 auto;
+  transition:
+    color 160ms ease,
+    transform 180ms var(--ease-out);
+}
+
+.active .icon {
+  color: var(--accent);
 }
 
 .collapse {
@@ -75,17 +102,17 @@
   justify-content: center;
   gap: 7px;
   border: 0;
-  border-radius: 8px;
+  border-radius: 9px;
   background: transparent;
-  color: #4d4d4d;
+  color: #4f4e4a;
   font-size: 9px;
   cursor: pointer;
   transition:
-    color 140ms ease,
-    background-color 140ms ease;
+    color 150ms ease,
+    background-color 150ms ease;
 }
 
 .collapse:hover {
-  color: #aaa;
+  color: #aaa7a0;
   background: rgb(255 255 255 / 3%);
 }
