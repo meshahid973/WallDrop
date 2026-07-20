@@ -20,7 +20,9 @@
                                     "center":  true,
                                     "resizable":  true,
                                     "decorations":  false,
-                                    "fullscreen":  false
+                                    "fullscreen":  false,
+                                    "transparent":  false,
+                                    "shadow":  true
                                 }
                             ],
                 "security":  {

@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { CheckCircle2, Info } from "lucide-react";
+import { Info } from "lucide-react";
 import { Sidebar } from "./components/layout/Sidebar";
 import { TitleBar } from "./components/layout/TitleBar";
 import { FavoritesView } from "./features/favorites/FavoritesView";
@@ -30,7 +30,7 @@ function App() {
       return;
     }
 
-    const timeout = window.setTimeout(clearNotice, 2800);
+    const timeout = window.setTimeout(clearNotice, 2200);
     return () => window.clearTimeout(timeout);
   }, [clearNotice, notice]);
 
@@ -46,10 +46,10 @@ function App() {
             <motion.div
               key={activeView}
               className="view-stage"
-              initial={reduceMotion ? false : { opacity: 0, y: 5 }}
+              initial={reduceMotion ? false : { opacity: 0, y: 4 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={reduceMotion ? undefined : { opacity: 0, y: -4 }}
-              transition={{ duration: 0.2, ease: "easeOut" }}
+              exit={reduceMotion ? undefined : { opacity: 0, y: -3 }}
+              transition={{ duration: 0.18, ease: "easeOut" }}
             >
               <ActiveView />
             </motion.div>
@@ -60,18 +60,14 @@ function App() {
       <AnimatePresence>
         {notice && (
           <motion.div
-            className={`notice notice--${notice.tone}`}
+            className="notice"
             role="status"
-            initial={reduceMotion ? false : { opacity: 0, y: 14, scale: 0.98 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 8, scale: 0.985 }}
-            transition={{ type: "spring", stiffness: 420, damping: 34 }}
+            initial={reduceMotion ? false : { opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 7 }}
+            transition={{ duration: 0.18 }}
           >
-            {notice.tone === "success" ? (
-              <CheckCircle2 size={17} />
-            ) : (
-              <Info size={17} />
-            )}
+            <Info size={15} strokeWidth={1.7} />
             <span>{notice.message}</span>
           </motion.div>
         )}

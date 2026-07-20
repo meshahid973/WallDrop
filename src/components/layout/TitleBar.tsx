@@ -1,4 +1,4 @@
-import { useCallback } from "react";
+import { useCallback, useEffect } from "react";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { Minus, Square, X } from "lucide-react";
 
@@ -13,6 +13,10 @@ async function safelyRun(action: () => Promise<void>) {
 }
 
 export function TitleBar() {
+  useEffect(() => {
+    void safelyRun(() => appWindow.setDecorations(false));
+  }, []);
+
   const minimize = useCallback(() => {
     void safelyRun(() => appWindow.minimize());
   }, []);
@@ -28,14 +32,11 @@ export function TitleBar() {
   return (
     <header className="titlebar" data-tauri-drag-region>
       <div className="titlebar__identity" data-tauri-drag-region>
-        <span className="brand-mark brand-mark--small" aria-hidden="true">
+        <span className="brand-mark" aria-hidden="true">
           <span />
         </span>
         <span className="titlebar__name" data-tauri-drag-region>
           WallDrop
-        </span>
-        <span className="titlebar__version" data-tauri-drag-region>
-          0.1
         </span>
       </div>
 
@@ -47,7 +48,7 @@ export function TitleBar() {
           title="Minimize"
           onClick={minimize}
         >
-          <Minus size={15} strokeWidth={1.7} />
+          <Minus size={14} strokeWidth={1.6} />
         </button>
 
         <button
@@ -57,7 +58,7 @@ export function TitleBar() {
           title="Maximize or restore"
           onClick={toggleMaximize}
         >
-          <Square size={12} strokeWidth={1.7} />
+          <Square size={11} strokeWidth={1.6} />
         </button>
 
         <button
@@ -67,7 +68,7 @@ export function TitleBar() {
           title="Close"
           onClick={close}
         >
-          <X size={16} strokeWidth={1.7} />
+          <X size={15} strokeWidth={1.6} />
         </button>
       </div>
     </header>
