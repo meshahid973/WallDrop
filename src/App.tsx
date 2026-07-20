@@ -1,50 +1,82 @@
-import { useState } from "react";
-import reactLogo from "./assets/react.svg";
-import { invoke } from "@tauri-apps/api/core";
+import { useEffect } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { CheckCircle2, Info } from "lucide-react";
+import { Sidebar } from "./components/layout/Sidebar";
+import { TitleBar } from "./components/layout/TitleBar";
+import { FavoritesView } from "./features/favorites/FavoritesView";
+import { HomeView } from "./features/home/HomeView";
+import { LibraryView } from "./features/library/LibraryView";
+import { SettingsView } from "./features/settings/SettingsView";
+import { useUiStore } from "./stores/uiStore";
 import "./App.css";
 
-function App() {
-  const [greetMsg, setGreetMsg] = useState("");
-  const [name, setName] = useState("");
+const viewComponents = {
+  home: HomeView,
+  library: LibraryView,
+  favorites: FavoritesView,
+  settings: SettingsView,
+};
 
-  async function greet() {
-    // Learn more about Tauri commands at https://tauri.app/develop/calling-rust/
-    setGreetMsg(await invoke("greet", { name }));
-  }
+function App() {
+  const activeView = useUiStore((state) => state.activeView);
+  const notice = useUiStore((state) => state.notice);
+  const clearNotice = useUiStore((state) => state.clearNotice);
+  const reduceMotion = useReducedMotion();
+
+  const ActiveView = viewComponents[activeView];
+
+  useEffect(() => {
+    if (!notice) {
+      return;
+    }
+
+    const timeout = window.setTimeout(clearNotice, 2800);
+    return () => window.clearTimeout(timeout);
+  }, [clearNotice, notice]);
 
   return (
-    <main className="container">
-      <h1>Welcome to Tauri + React</h1>
+    <div className="app-shell">
+      <TitleBar />
 
-      <div className="row">
-        <a href="https://vite.dev" target="_blank">
-          <img src="/vite.svg" className="logo vite" alt="Vite logo" />
-        </a>
-        <a href="https://tauri.app" target="_blank">
-          <img src="/tauri.svg" className="logo tauri" alt="Tauri logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
+      <div className="app-body">
+        <Sidebar />
+
+        <main className="content">
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={activeView}
+              className="view-stage"
+              initial={reduceMotion ? false : { opacity: 0, y: 5 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={reduceMotion ? undefined : { opacity: 0, y: -4 }}
+              transition={{ duration: 0.2, ease: "easeOut" }}
+            >
+              <ActiveView />
+            </motion.div>
+          </AnimatePresence>
+        </main>
       </div>
-      <p>Click on the Tauri, Vite, and React logos to learn more.</p>
 
-      <form
-        className="row"
-        onSubmit={(e) => {
-          e.preventDefault();
-          greet();
-        }}
-      >
-        <input
-          id="greet-input"
-          onChange={(e) => setName(e.currentTarget.value)}
-          placeholder="Enter a name..."
-        />
-        <button type="submit">Greet</button>
-      </form>
-      <p>{greetMsg}</p>
-    </main>
+      <AnimatePresence>
+        {notice && (
+          <motion.div
+            className={`notice notice--${notice.tone}`}
+            role="status"
+            initial={reduceMotion ? false : { opacity: 0, y: 14, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 8, scale: 0.985 }}
+            transition={{ type: "spring", stiffness: 420, damping: 34 }}
+          >
+            {notice.tone === "success" ? (
+              <CheckCircle2 size={17} />
+            ) : (
+              <Info size={17} />
+            )}
+            <span>{notice.message}</span>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
   );
 }
 
