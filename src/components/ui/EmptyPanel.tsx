@@ -1,6 +1,6 @@
 import { motion } from "motion/react";
 import type { LucideIcon } from "lucide-react";
-import { smoothTransition } from "../../app/motion";
+import { gentleSpring } from "../../app/motion";
 import styles from "./EmptyPanel.module.css";
 
 type Tone = "accent" | "warm" | "neutral";
@@ -22,13 +22,18 @@ export function EmptyPanel({
     <motion.div
       className={styles.panel}
       data-tone={tone}
-      initial={{ opacity: 0, y: 12, filter: "blur(4px)" }}
-      animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-      transition={smoothTransition}
+      initial={{ opacity: 0, y: 18, scale: 0.97 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      transition={gentleSpring}
     >
-      <span className={styles.icon}>
+      <motion.span
+        className={styles.icon}
+        initial={{ y: 8, scale: 0.78 }}
+        animate={{ y: 0, scale: 1 }}
+        transition={gentleSpring}
+      >
         <Icon size={19} strokeWidth={1.7} />
-      </span>
+      </motion.span>
       <div>
         <strong>{title}</strong>
         <p>{description}</p>

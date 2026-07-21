@@ -2,9 +2,7 @@
   overflow: hidden;
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
-  background:
-    linear-gradient(145deg, var(--surface-tint), transparent 54%),
-    var(--surface);
+  background: rgb(7 7 7 / 92%);
   transition:
     border-color 320ms var(--ease-out),
     background-color 420ms var(--ease-out);
@@ -20,7 +18,6 @@
   padding: 18px 22px;
 }
 
-.row + .row,
 .themeRow + .row {
   border-top: 1px solid var(--border);
 }
@@ -47,71 +44,44 @@
 
 .themes {
   display: grid;
-  grid-template-columns: repeat(2, minmax(150px, 1fr));
-  gap: 8px;
+  grid-template-columns: repeat(4, minmax(92px, 1fr));
+  gap: 7px;
 }
 
 .themes button {
-  position: relative;
-  isolation: isolate;
   display: flex;
-  min-height: 50px;
+  min-height: 42px;
   align-items: center;
-  gap: 10px;
-  overflow: hidden;
-  padding: 8px 10px;
+  gap: 8px;
+  padding: 7px 9px;
   border: 1px solid var(--border);
-  border-radius: 12px;
-  background:
-    linear-gradient(
-      145deg,
-      color-mix(in srgb, var(--theme-primary) 7%, transparent),
-      transparent 58%
-    ),
-    var(--surface-raised);
+  border-radius: 11px;
+  background: var(--surface-raised);
   color: var(--text-secondary);
-  text-align: left;
   cursor: pointer;
   transition:
-    border-color 300ms var(--ease-out),
-    background-color 360ms var(--ease-out),
-    box-shadow 360ms var(--ease-out);
+    border-color 280ms var(--ease-out),
+    background-color 300ms var(--ease-out);
 }
 
 .themes button:hover {
-  border-color: color-mix(
-    in srgb,
-    var(--theme-primary) 35%,
-    var(--border)
-  );
-  box-shadow: 0 14px 34px rgb(0 0 0 / 30%);
+  border-color: color-mix(in srgb, var(--theme-primary) 34%, var(--border));
+  background: var(--surface-hover);
 }
 
-.themeHighlight {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  border: 1px solid var(--accent);
-  border-radius: inherit;
-  background:
-    linear-gradient(
-      135deg,
-      color-mix(in srgb, var(--accent) 11%, transparent),
-      transparent 66%
-    );
+.themes button[data-selected="true"] {
+  border-color: color-mix(in srgb, var(--accent) 58%, transparent);
 }
 
-.swatch,
-.themeCopy,
-.check {
-  position: relative;
-  z-index: 1;
+.themes button > strong {
+  font-size: 8px;
+  font-weight: 680;
 }
 
 .swatch {
   position: relative;
-  width: 22px;
-  height: 22px;
+  width: 20px;
+  height: 20px;
   flex: 0 0 auto;
   overflow: hidden;
   border: 1px solid rgb(255 255 255 / 14%);
@@ -131,28 +101,10 @@
   right: 3px;
   bottom: 3px;
   z-index: 1;
-  width: 6px;
-  height: 6px;
+  width: 5px;
+  height: 5px;
   border-radius: 2px;
   background: var(--theme-surface);
-}
-
-.themeCopy {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.themeCopy strong {
-  color: #d8d5ce;
-  font-size: 9px;
-  font-weight: 680;
-}
-
-.themeCopy small {
-  color: var(--text-muted);
-  font-size: 7px;
 }
 
 .check {
@@ -160,42 +112,6 @@
   margin-left: auto;
   place-items: center;
   color: var(--accent);
-}
-
-.select {
-  position: relative;
-  display: flex;
-  width: 132px;
-  height: 38px;
-  align-items: center;
-}
-
-.select select {
-  width: 100%;
-  height: 100%;
-  appearance: none;
-  padding: 0 34px 0 12px;
-  border: 1px solid var(--border-strong);
-  border-radius: 10px;
-  outline: 0;
-  background: var(--surface-raised);
-  color: #d3d0ca;
-  font-size: 9px;
-  cursor: pointer;
-  transition:
-    border-color 280ms var(--ease-out),
-    background-color 320ms var(--ease-out);
-}
-
-.select select:focus {
-  border-color: color-mix(in srgb, var(--accent) 42%, transparent);
-}
-
-.select svg {
-  position: absolute;
-  right: 11px;
-  color: var(--text-muted);
-  pointer-events: none;
 }
 
 .toggle {
@@ -208,8 +124,7 @@
   cursor: pointer;
   transition:
     background-color 320ms var(--ease-out),
-    border-color 320ms var(--ease-out),
-    box-shadow 320ms var(--ease-out);
+    border-color 320ms var(--ease-out);
 }
 
 .toggle span {
@@ -223,14 +138,13 @@
 .toggle[data-checked="true"] {
   border-color: var(--accent);
   background: var(--accent);
-  box-shadow: 0 10px 28px color-mix(in srgb, var(--accent) 12%, transparent);
 }
 
 .toggle[data-checked="true"] span {
   background: var(--accent-ink);
 }
 
-@media (max-width: 860px) {
+@media (max-width: 920px) {
   .themeRow {
     align-items: flex-start;
     flex-direction: column;
@@ -238,5 +152,6 @@
 
   .themes {
     width: 100%;
+    grid-template-columns: repeat(2, minmax(130px, 1fr));
   }
 }

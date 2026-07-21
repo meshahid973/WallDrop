@@ -1,6 +1,10 @@
 import { motion } from "motion/react";
 import { Trash2 } from "lucide-react";
-import { motionEase, riseItem, staggerContainer } from "../../app/motion";
+import {
+  bouncySpring,
+  riseItem,
+  staggerContainer,
+} from "../../app/motion";
 import { wallpaperAssetUrl } from "../../native/wallpapers";
 import type { Wallpaper } from "../../types/wallpaper";
 import { ModalShell } from "../ui/ModalShell";
@@ -40,9 +44,9 @@ export function WallpaperPreviewModal({
           <motion.img
             src={wallpaperAssetUrl(wallpaper.filePath)}
             alt={wallpaper.name}
-            initial={{ opacity: 0, scale: 0.975 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.62, ease: motionEase }}
+            initial={{ opacity: 0, y: 18, scale: 0.94 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            transition={bouncySpring}
           />
         </motion.div>
 
@@ -64,8 +68,9 @@ export function WallpaperPreviewModal({
             <motion.button
               className={styles.delete}
               type="button"
-              whileHover={{ y: -2 }}
-              whileTap={{ scale: 0.97 }}
+              whileHover={{ y: -3, scale: 1.035 }}
+              whileTap={{ scale: 0.9 }}
+              transition={bouncySpring}
               onClick={onDelete}
             >
               <Trash2 size={16} />

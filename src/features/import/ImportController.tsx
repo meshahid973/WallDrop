@@ -4,48 +4,93 @@ import { AnimatePresence, motion } from "motion/react";
 import { Download } from "lucide-react";
 import { gentleSpring, motionEase } from "../../app/motion";
 import { ImportSuccessModal } from "../../components/ui/ImportSuccessModal";
+import { toErrorMessage } from "../../lib/errors";
 import { useWallpaperImport } from "../../hooks/useWallpaperImport";
+import { useUiStore } from "../../stores/uiStore";
 import { useWallpaperStore } from "../../stores/wallpaperStore";
 import styles from "./ImportController.module.css";
 
+function isTypingTarget(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) return false;
+
+  return (
+    target.matches("input, textarea, select") ||
+    target.isContentEditable
+  );
+}
+
 export function ImportController() {
-  const hydrate = useWallpaperStore((state) => state.hydrate);
   const dragActive = useWallpaperStore((state) => state.dragActive);
   const setDragActive = useWallpaperStore((state) => state.setDragActive);
   const importResult = useWallpaperStore((state) => state.importResult);
   const clearImportResult = useWallpaperStore(
     (state) => state.clearImportResult,
   );
-  const { importSelectedPaths } = useWallpaperImport();
+  const showNotice = useUiStore((state) => state.showNotice);
+  const { importSelectedPaths, pickWallpapers } = useWallpaperImport();
 
   useEffect(() => {
-    void hydrate();
-  }, [hydrate]);
+    function onKeyDown(event: KeyboardEvent) {
+      if (isTypingTarget(event.target)) return;
+
+      if (
+        (event.ctrlKey || event.metaKey) &&
+        event.key.toLowerCase() === "i"
+      ) {
+        event.preventDefault();
+        void pickWallpapers();
+      }
+    }
+
+    window.addEventListener("keydown", onKeyDown);
+
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [pickWallpapers]);
 
   useEffect(() => {
+    let disposed = false;
     let unlisten: (() => void) | undefined;
 
     void getCurrentWindow()
       .onDragDropEvent((event) => {
         if (event.payload.type === "over") {
           setDragActive(true);
+          return;
         }
 
         if (event.payload.type === "leave") {
           setDragActive(false);
+          return;
         }
 
-        if (event.payload.type === "drop") {
-          setDragActive(false);
+        setDragActive(false);
+
+        if (event.payload.paths.length) {
           void importSelectedPaths(event.payload.paths);
         }
       })
       .then((dispose) => {
-        unlisten = dispose;
+        if (disposed) {
+          dispose();
+        } else {
+          unlisten = dispose;
+        }
+      })
+      .catch((error) => {
+        showNotice(
+          `Drag and drop could not start: ${toErrorMessage(error)}`,
+          "error",
+        );
       });
 
-    return () => unlisten?.();
-  }, [importSelectedPaths, setDragActive]);
+    return () => {
+      disposed = true;
+      unlisten?.();
+      setDragActive(false);
+    };
+  }, [importSelectedPaths, setDragActive, showNotice]);
 
   return (
     <>
@@ -53,10 +98,10 @@ export function ImportController() {
         {dragActive && (
           <motion.div
             className={styles.dropOverlay}
-            initial={{ opacity: 0, backdropFilter: "blur(0px)" }}
-            animate={{ opacity: 1, backdropFilter: "blur(7px)" }}
-            exit={{ opacity: 0, backdropFilter: "blur(0px)" }}
-            transition={{ duration: 0.36, ease: motionEase }}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.24, ease: motionEase }}
           >
             <motion.div
               initial={{ opacity: 0, y: 24, scale: 0.92 }}
@@ -66,7 +111,11 @@ export function ImportController() {
             >
               <motion.span
                 animate={{ y: [0, -6, 0] }}
-                transition={{ duration: 1.9, repeat: Infinity, ease: "easeInOut" }}
+                transition={{
+                  duration: 1.9,
+                  repeat: Infinity,
+                  ease: "easeInOut",
+                }}
               >
                 <Download size={30} />
               </motion.span>
@@ -80,7 +129,8 @@ export function ImportController() {
       {importResult && (
         <ImportSuccessModal
           count={importResult.imported.length}
-          skipped={importResult.skipped}
+          duplicates={importResult.duplicates}
+          rejected={importResult.rejected.length}
           onClose={clearImportResult}
         />
       )}

@@ -1,6 +1,11 @@
 import { motion } from "motion/react";
 import { ArrowRight, ImagePlus, Images } from "lucide-react";
-import { gentleSpring, motionEase, riseItem, staggerContainer } from "../../app/motion";
+import {
+  gentleSpring,
+  motionEase,
+  riseItem,
+  staggerContainer,
+} from "../../app/motion";
 import { ActionButton } from "../../components/ui/ActionButton";
 import { EmptyPanel } from "../../components/ui/EmptyPanel";
 import { PageShell } from "../../components/ui/PageShell";
@@ -19,10 +24,20 @@ export function HomeView() {
   const wallpapers = useWallpaperStore((state) => state.wallpapers);
   const setPreview = useWallpaperStore((state) => state.setPreview);
   const { remove, toggleFavorite } = useWallpaperActions();
-  const { importing, pickWallpapers } = useWallpaperImport();
+  const {
+    busy,
+    importing,
+    selecting,
+    pickWallpapers,
+  } = useWallpaperImport();
 
   const current = wallpapers[0];
   const recent = wallpapers.slice(0, 4);
+  const importLabel = selecting
+    ? "Choosing…"
+    : importing
+      ? "Importing…"
+      : "Import wallpapers";
 
   return (
     <PageShell>
@@ -67,9 +82,11 @@ export function HomeView() {
             <ActionButton
               variant="primary"
               icon={<ImagePlus size={16} />}
+              disabled={busy}
+              title="Import wallpapers (Ctrl+I)"
               onClick={() => void pickWallpapers()}
             >
-              {importing ? "Importing…" : "Import wallpapers"}
+              {importLabel}
             </ActionButton>
 
             <ActionButton
@@ -84,74 +101,53 @@ export function HomeView() {
         <motion.div
           className={styles.poster}
           variants={{
-            hidden: { opacity: 0, x: 48, scale: 0.94, filter: "blur(8px)" },
+            hidden: { opacity: 0, x: 48, scale: 0.94 },
             visible: {
               opacity: 1,
               x: 0,
               scale: 1,
-              filter: "blur(0px)",
               transition: {
-                duration: 0.72,
+                duration: 0.68,
                 delay: 0.12,
                 ease: [0.22, 1, 0.36, 1],
               },
             },
           }}
-          whileHover={{ y: -7, scale: 1.012 }}
+          whileHover={{ y: -6, scale: 1.01 }}
           transition={gentleSpring}
         >
-          <motion.div
-            className={styles.posterBack}
-            animate={{ y: [0, -5, 0] }}
-            transition={{ duration: 7.5, repeat: Infinity, ease: "easeInOut" }}
-          />
+          <div className={styles.posterFloat}>
+            <div className={styles.posterBack} />
 
-          <motion.div
-            className={styles.wallpaperFrame}
-            animate={{ y: [0, -6, 0] }}
-            transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
-          >
-            {current ? (
-              <motion.img
-                src={wallpaperAssetUrl(current.thumbnailPath)}
-                alt=""
-                animate={{ scale: [1, 1.035, 1] }}
-                transition={{ duration: 12, repeat: Infinity, ease: "easeInOut" }}
-              />
-            ) : (
-              <div className={styles.art} aria-hidden="true">
-                <span className={styles.sun} />
-                <span className={styles.hillBack} />
-                <span className={styles.hillFront} />
-                <span className={styles.board} />
-              </div>
-            )}
+            <div className={styles.wallpaperFrame}>
+              {current ? (
+                <img
+                  src={wallpaperAssetUrl(current.thumbnailPath)}
+                  alt=""
+                  decoding="async"
+                  draggable={false}
+                />
+              ) : (
+                <div className={styles.art} aria-hidden="true">
+                  <span className={styles.sun} />
+                  <span className={styles.hillBack} />
+                  <span className={styles.hillFront} />
+                  <span className={styles.board} />
+                </div>
+              )}
 
-            <span className={styles.frameLabel}>
-              {current ? current.name : "YOUR NEXT WALLPAPER"}
-            </span>
-          </motion.div>
-
-          <motion.span
-            className={styles.spark}
-            animate={{ y: [0, -10, 0], scale: [1, 1.08, 1] }}
-            transition={{ duration: 4.8, repeat: Infinity, ease: "easeInOut" }}
-          />
-          <motion.span
-            className={styles.orbit}
-            animate={{ opacity: [0.42, 0.72, 0.42], scale: [1, 1.04, 1] }}
-            transition={{ duration: 6.5, repeat: Infinity, ease: "easeInOut" }}
-          />
+              <span className={styles.frameLabel}>
+                {current ? current.name : "YOUR NEXT WALLPAPER"}
+              </span>
+            </div>
+          </div>
         </motion.div>
 
         <div className={styles.ticker} aria-hidden="true">
-          <motion.div
-            animate={{ x: ["0%", "-50%"] }}
-            transition={{ duration: 18, repeat: Infinity, ease: "linear" }}
-          >
+          <div className={styles.tickerTrack}>
             <span>DROP · ORGANIZE · PREVIEW · FAVORITE · SWITCH · </span>
             <span>DROP · ORGANIZE · PREVIEW · FAVORITE · SWITCH · </span>
-          </motion.div>
+          </div>
         </div>
       </motion.section>
 
@@ -183,8 +179,8 @@ export function HomeView() {
           <WallpaperGrid
             wallpapers={recent}
             onPreview={setPreview}
-            onFavorite={(id) => void toggleFavorite(id)}
-            onDelete={(id) => void remove(id)}
+            onFavorite={toggleFavorite}
+            onDelete={remove}
           />
         ) : (
           <EmptyPanel

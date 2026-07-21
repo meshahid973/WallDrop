@@ -14,12 +14,18 @@ body,
   background: var(--black);
 }
 
+html {
+  color-scheme: dark;
+}
+
 body {
   min-width: 900px;
   min-height: 600px;
   color: var(--text);
   user-select: none;
+  overscroll-behavior: none;
   -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
 
 button,
@@ -30,6 +36,7 @@ select {
 
 button {
   color: inherit;
+  -webkit-tap-highlight-color: transparent;
 }
 
 button,
@@ -44,8 +51,19 @@ input {
 button:focus-visible,
 input:focus-visible,
 select:focus-visible {
-  outline: 2px solid color-mix(in srgb, var(--accent) 48%, white);
+  outline: 2px solid color-mix(in srgb, var(--accent) 56%, transparent);
   outline-offset: 2px;
+}
+
+h1,
+h2,
+h3,
+p {
+  text-wrap: balance;
+}
+
+img {
+  max-width: 100%;
 }
 
 ::selection {
@@ -65,5 +83,10 @@ select:focus-visible {
   border: 3px solid transparent;
   border-radius: 999px;
   background: rgb(255 255 255 / 12%);
+  background-clip: padding-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgb(255 255 255 / 20%);
   background-clip: padding-box;
 }

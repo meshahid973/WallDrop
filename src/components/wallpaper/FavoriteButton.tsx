@@ -1,7 +1,7 @@
-import { useState } from "react";
+import { memo, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Heart } from "lucide-react";
-import { gentleSpring, motionEase } from "../../app/motion";
+import { bouncySpring, motionEase } from "../../app/motion";
 import styles from "./FavoriteButton.module.css";
 
 type Props = {
@@ -12,22 +12,23 @@ type Props = {
 };
 
 const particles = [
-  { x: -17, y: -23, delay: 0 },
-  { x: 0, y: -29, delay: 0.035 },
-  { x: 17, y: -22, delay: 0.07 },
+  { x: -21, y: -19, delay: 0 },
+  { x: -10, y: -31, delay: 0.025 },
+  { x: 8, y: -34, delay: 0.05 },
+  { x: 22, y: -20, delay: 0.075 },
 ];
 
-export function FavoriteButton({
+export const FavoriteButton = memo(function FavoriteButton({
   active,
   label,
   compact = false,
   onToggle,
 }: Props) {
-  const [burst, setBurst] = useState(0);
+  const [burstId, setBurstId] = useState<number | null>(null);
 
   function handleToggle() {
     if (!active) {
-      setBurst((value) => value + 1);
+      setBurstId(Date.now());
     }
 
     onToggle();
@@ -40,23 +41,31 @@ export function FavoriteButton({
       data-compact={compact}
       type="button"
       aria-label={active ? "Remove from favorites" : "Add to favorites"}
-      whileHover={{ y: -2, scale: 1.025 }}
-      whileTap={{ scale: 0.9 }}
-      transition={gentleSpring}
+      whileHover={{ y: -3, scale: 1.08 }}
+      whileTap={{ scale: 0.82 }}
+      transition={bouncySpring}
       onClick={(event) => {
         event.stopPropagation();
         handleToggle();
       }}
     >
       <span className={styles.iconWrap}>
-        <AnimatePresence initial={false}>
+        <AnimatePresence initial={false} mode="popLayout">
           <motion.span
             key={active ? "active" : "inactive"}
             className={styles.mainHeart}
-            initial={{ scale: 0.72, opacity: 0.45 }}
-            animate={{ scale: 1, opacity: 1 }}
-            exit={{ scale: 0.72, opacity: 0 }}
-            transition={gentleSpring}
+            initial={{ scale: 0.45, opacity: 0.4 }}
+            animate={
+              active
+                ? { scale: [0.45, 1.32, 0.9, 1], opacity: 1 }
+                : { scale: 1, opacity: 1 }
+            }
+            exit={{ scale: 0.45, opacity: 0 }}
+            transition={
+              active
+                ? { duration: 0.48, times: [0, 0.48, 0.76, 1], ease: motionEase }
+                : bouncySpring
+            }
           >
             <Heart
               size={compact ? 16 : 17}
@@ -67,23 +76,28 @@ export function FavoriteButton({
         </AnimatePresence>
 
         <AnimatePresence>
-          {burst > 0 &&
+          {burstId !== null &&
             particles.map((particle, index) => (
               <motion.span
-                key={`${burst}-${index}`}
+                key={`${burstId}-${index}`}
                 className={styles.particle}
-                initial={{ x: 0, y: 0, opacity: 0, scale: 0.45 }}
+                initial={{ x: 0, y: 0, opacity: 0, scale: 0.3 }}
                 animate={{
                   x: particle.x,
                   y: particle.y,
                   opacity: [0, 1, 0],
-                  scale: [0.45, 0.9, 0.68],
+                  scale: [0.3, 1.1, 0.6],
                 }}
                 exit={{ opacity: 0 }}
                 transition={{
-                  duration: 0.58,
+                  duration: 0.62,
                   delay: particle.delay,
                   ease: motionEase,
+                }}
+                onAnimationComplete={() => {
+                  if (index === particles.length - 1) {
+                    setBurstId(null);
+                  }
                 }}
               >
                 <Heart size={9} fill="currentColor" strokeWidth={0} />
@@ -99,4 +113,4 @@ export function FavoriteButton({
       )}
     </motion.button>
   );
-}
+});

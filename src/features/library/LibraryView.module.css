@@ -1,9 +1,3 @@
-.headerActions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
 .toolbar {
   display: flex;
   align-items: center;
@@ -18,12 +12,10 @@
   flex: 1;
   align-items: center;
   gap: 10px;
-  padding: 0 13px;
+  padding: 0 10px 0 13px;
   border: 1px solid var(--border);
   border-radius: 12px;
-  background:
-    linear-gradient(145deg, var(--surface-tint), transparent 56%),
-    var(--surface);
+  background: rgb(7 7 7 / 90%);
   color: var(--text-muted);
   transition:
     border-color 280ms var(--ease-out),
@@ -33,9 +25,7 @@
 
 .search:focus-within {
   border-color: color-mix(in srgb, var(--accent) 42%, transparent);
-  background:
-    linear-gradient(145deg, var(--surface-tint), transparent 62%),
-    var(--surface-raised);
+  background: rgb(12 12 12 / 94%);
   box-shadow: 0 12px 30px rgb(0 0 0 / 26%);
 }
 
@@ -53,6 +43,24 @@
   color: var(--text-muted);
 }
 
+.search > button {
+  display: grid;
+  width: 26px;
+  height: 26px;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.search > button:hover {
+  background: var(--surface-hover);
+  color: var(--text);
+}
+
 .filters {
   display: flex;
   height: 42px;
@@ -61,12 +69,7 @@
   padding: 4px;
   border: 1px solid var(--border);
   border-radius: 12px;
-  background:
-    linear-gradient(145deg, var(--surface-tint), transparent 64%),
-    var(--surface);
-  transition:
-    border-color 280ms var(--ease-out),
-    background-color 300ms var(--ease-out);
+  background: rgb(7 7 7 / 90%);
 }
 
 .filters button {
@@ -89,7 +92,6 @@
   inset: 0;
   border-radius: inherit;
   background: var(--accent);
-  box-shadow: 0 8px 22px color-mix(in srgb, var(--accent) 12%, transparent);
 }
 
 .filterLabel {
@@ -109,13 +111,7 @@
   padding: 34px;
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
-  background:
-    radial-gradient(
-      circle at 76% 24%,
-      color-mix(in srgb, var(--accent) 6%, transparent),
-      transparent 25%
-    ),
-    var(--surface);
+  background: rgb(7 7 7 / 90%);
 }
 
 .empty > div {
@@ -123,14 +119,12 @@
 }
 
 @media (max-width: 900px) {
-  .filters {
-    display: none;
+  .toolbar {
+    align-items: stretch;
+    flex-direction: column;
   }
-}
 
-@media (max-width: 760px) {
-  .headerActions {
-    width: 100%;
-    flex-wrap: wrap;
+  .filters {
+    align-self: flex-start;
   }
 }

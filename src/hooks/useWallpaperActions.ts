@@ -1,8 +1,9 @@
+import { confirm } from "@tauri-apps/plugin-dialog";
 import { useCallback } from "react";
+import { toErrorMessage } from "../lib/errors";
 import { useSettingsStore } from "../stores/settingsStore";
 import { useUiStore } from "../stores/uiStore";
 import { useWallpaperStore } from "../stores/wallpaperStore";
-import type { Wallpaper } from "../types/wallpaper";
 
 export function useWallpaperActions() {
   const confirmDelete = useSettingsStore((state) => state.confirmDelete);
@@ -11,75 +12,63 @@ export function useWallpaperActions() {
   const storeToggleFavorite = useWallpaperStore(
     (state) => state.toggleFavorite,
   );
-  const setPreview = useWallpaperStore((state) => state.setPreview);
 
   const remove = useCallback(
     async (id: string) => {
-      if (
-        confirmDelete &&
-        !window.confirm("Remove this wallpaper from WallDrop?")
-      ) {
+      try {
+        if (confirmDelete) {
+          const approved = await confirm(
+            "This removes the managed copy and thumbnail from WallDrop.",
+            {
+              title: "Remove wallpaper?",
+              kind: "warning",
+              okLabel: "Remove",
+              cancelLabel: "Cancel",
+            },
+          );
+
+          if (!approved) return false;
+        }
+
+        const cleaned = await removeWallpaper(id);
+
+        showNotice(
+          cleaned
+            ? "Wallpaper removed."
+            : "Wallpaper removed, but cached files could not be fully cleaned.",
+          cleaned ? "default" : "error",
+        );
+
+        return true;
+      } catch (error) {
+        showNotice(`Could not remove wallpaper: ${toErrorMessage(error)}`, "error");
         return false;
       }
-
-      await removeWallpaper(id);
-      showNotice("Wallpaper removed.");
-      return true;
     },
     [confirmDelete, removeWallpaper, showNotice],
   );
 
   const toggleFavorite = useCallback(
     async (id: string) => {
-      const wallpaper = useWallpaperStore
-        .getState()
-        .wallpapers.find((item) => item.id === id);
+      try {
+        const favorite = await storeToggleFavorite(id);
 
-      if (!wallpaper) {
+        showNotice(
+          favorite ? "Added to favorites." : "Removed from favorites.",
+          favorite ? "success" : "default",
+        );
+
+        return favorite;
+      } catch (error) {
+        showNotice(
+          `Could not update favorite: ${toErrorMessage(error)}`,
+          "error",
+        );
         return false;
       }
-
-      const nextFavorite = !wallpaper.favorite;
-      await storeToggleFavorite(id);
-
-      showNotice(
-        nextFavorite
-          ? "Added to favorites."
-          : "Removed from favorites.",
-        nextFavorite ? "success" : "default",
-      );
-
-      return nextFavorite;
     },
     [showNotice, storeToggleFavorite],
   );
 
-  const previewRandom = useCallback(
-    (items?: Wallpaper[]) => {
-      const source = items ?? useWallpaperStore.getState().wallpapers;
-
-      if (!source.length) {
-        showNotice("Import a wallpaper first.");
-        return false;
-      }
-
-      const currentPreviewId = useWallpaperStore.getState().previewId;
-      const candidates =
-        source.length > 1
-          ? source.filter((item) => item.id !== currentPreviewId)
-          : source;
-      const wallpaper =
-        candidates[Math.floor(Math.random() * candidates.length)];
-
-      setPreview(wallpaper.id);
-      return true;
-    },
-    [setPreview, showNotice],
-  );
-
-  return {
-    remove,
-    toggleFavorite,
-    previewRandom,
-  };
+  return { remove, toggleFavorite };
 }

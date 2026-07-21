@@ -1,64 +1,11 @@
-.summary {
-  display: flex;
-  min-height: 62px;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 14px;
-  padding: 12px 14px;
-  border: 1px solid color-mix(in srgb, var(--favorite) 18%, var(--border));
-  border-radius: 13px;
-  background:
-    linear-gradient(
-      110deg,
-      color-mix(in srgb, var(--favorite) 9%, transparent),
-      transparent 42%
-    ),
-    var(--surface);
-}
-
-.summaryIcon {
-  display: grid;
-  width: 36px;
-  height: 36px;
-  flex: 0 0 auto;
-  place-items: center;
-  border: 1px solid color-mix(in srgb, var(--favorite) 24%, transparent);
-  border-radius: 11px;
-  background: color-mix(in srgb, var(--favorite) 11%, var(--surface-raised));
-  color: var(--favorite);
-}
-
-.summary > div {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.summary strong {
-  color: #ddd9d2;
-  font-size: 10px;
-  font-weight: 690;
-}
-
-.summary > div > span {
-  color: var(--text-muted);
-  font-size: 8px;
-}
-
 .empty {
   display: grid;
-  min-height: 470px;
+  min-height: 430px;
   place-items: center;
   padding: 34px;
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
-  background:
-    radial-gradient(
-      circle at 75% 25%,
-      color-mix(in srgb, var(--favorite) 6%, transparent),
-      transparent 24%
-    ),
-    var(--surface);
+  background: rgb(7 7 7 / 90%);
 }
 
 .empty > div {

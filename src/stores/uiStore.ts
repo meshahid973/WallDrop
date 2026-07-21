@@ -1,9 +1,10 @@
 import { create } from "zustand";
 import type { ViewId } from "../types/navigation";
 
-type NoticeTone = "default" | "success";
+export type NoticeTone = "default" | "success" | "error";
 
 type Notice = {
+  id: number;
   message: string;
   tone: NoticeTone;
 };
@@ -23,13 +24,20 @@ export const useUiStore = create<UiState>()((set) => ({
   sidebarCollapsed: false,
   notice: null,
 
-  setActiveView: (activeView) => set({ activeView }),
+  setActiveView: (activeView) =>
+    set((state) =>
+      state.activeView === activeView ? state : { activeView },
+    ),
+
   toggleSidebar: () =>
-    set((state) => ({ sidebarCollapsed: !state.sidebarCollapsed })),
+    set((state) => ({
+      sidebarCollapsed: !state.sidebarCollapsed,
+    })),
 
   showNotice: (message, tone = "default") =>
     set({
       notice: {
+        id: Date.now(),
         message,
         tone,
       },

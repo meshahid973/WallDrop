@@ -12,20 +12,20 @@
 .navigation {
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 4px;
 }
 
 .item {
   position: relative;
   display: flex;
   width: 100%;
-  height: 42px;
+  height: 40px;
   align-items: center;
   gap: 11px;
   overflow: hidden;
   padding: 0 12px;
   border: 0;
-  border-radius: 12px;
+  border-radius: 11px;
   background: transparent;
   color: #74716b;
   font-size: 11px;
@@ -55,15 +55,9 @@
 .highlight {
   position: absolute;
   inset: 0;
-  border: 1px solid color-mix(in srgb, var(--accent) 22%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent) 24%, transparent);
   border-radius: inherit;
-  background:
-    linear-gradient(
-      90deg,
-      color-mix(in srgb, var(--accent) 13%, transparent),
-      transparent 80%
-    ),
-    rgb(255 255 255 / 3%);
+  background: color-mix(in srgb, var(--accent) 8%, #080808);
 }
 
 .highlight::before {
@@ -71,7 +65,7 @@
   top: 9px;
   bottom: 9px;
   left: 0;
-  width: 3px;
+  width: 2px;
   border-radius: 999px;
   background: var(--accent);
   content: "";
@@ -96,12 +90,12 @@
 .collapse {
   display: flex;
   width: 100%;
-  height: 36px;
+  height: 34px;
   align-items: center;
   justify-content: center;
   gap: 7px;
   border: 0;
-  border-radius: 10px;
+  border-radius: 9px;
   background: transparent;
   color: #55524d;
   font-size: 9px;

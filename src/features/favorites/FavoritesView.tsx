@@ -1,8 +1,7 @@
 import { useMemo } from "react";
 import { motion } from "motion/react";
-import { Heart, Shuffle } from "lucide-react";
-import { motionEase, riseItem, staggerContainer } from "../../app/motion";
-import { ActionButton } from "../../components/ui/ActionButton";
+import { Heart } from "lucide-react";
+import { gentleSpring } from "../../app/motion";
 import { EmptyPanel } from "../../components/ui/EmptyPanel";
 import { PageHeader } from "../../components/ui/PageHeader";
 import { PageShell } from "../../components/ui/PageShell";
@@ -14,7 +13,7 @@ import styles from "./FavoritesView.module.css";
 export function FavoritesView() {
   const allWallpapers = useWallpaperStore((state) => state.wallpapers);
   const setPreview = useWallpaperStore((state) => state.setPreview);
-  const { previewRandom, remove, toggleFavorite } = useWallpaperActions();
+  const { remove, toggleFavorite } = useWallpaperActions();
 
   const wallpapers = useMemo(
     () => allWallpapers.filter((item) => item.favorite),
@@ -24,56 +23,29 @@ export function FavoritesView() {
   return (
     <PageShell>
       <PageHeader
-        kicker="Saved"
         title="Favorites"
         description={
           wallpapers.length
-            ? `${wallpapers.length} favorite wallpaper${
+            ? `${wallpapers.length} saved wallpaper${
                 wallpapers.length === 1 ? "" : "s"
-              }, ready whenever you are.`
-            : "The wallpapers you always want close at hand."
-        }
-        action={
-          wallpapers.length ? (
-            <ActionButton
-              icon={<Shuffle size={15} />}
-              onClick={() => previewRandom(wallpapers)}
-            >
-              Surprise me
-            </ActionButton>
-          ) : undefined
+              }.`
+            : "Wallpapers you want to keep close."
         }
       />
 
       {wallpapers.length ? (
-        <motion.div
-          variants={staggerContainer}
-          initial="hidden"
-          animate="visible"
-        >
-          <motion.div className={styles.summary} variants={riseItem}>
-            <span className={styles.summaryIcon}>
-              <Heart size={16} fill="currentColor" />
-            </span>
-            <div>
-              <strong>Your saved collection</strong>
-              <span>Favorite changes are stored locally.</span>
-            </div>
-          </motion.div>
-
-          <WallpaperGrid
-            wallpapers={wallpapers}
-            onPreview={setPreview}
-            onFavorite={(id) => void toggleFavorite(id)}
-            onDelete={(id) => void remove(id)}
-          />
-        </motion.div>
+        <WallpaperGrid
+          wallpapers={wallpapers}
+          onPreview={setPreview}
+          onFavorite={toggleFavorite}
+          onDelete={remove}
+        />
       ) : (
         <motion.section
           className={styles.empty}
-          initial={{ opacity: 0, y: 20, filter: "blur(6px)" }}
-          animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-          transition={{ delay: 0.14, duration: 0.58, ease: motionEase }}
+          initial={{ opacity: 0, y: 18, scale: 0.985 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          transition={gentleSpring}
         >
           <EmptyPanel
             icon={Heart}

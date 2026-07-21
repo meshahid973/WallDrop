@@ -1,9 +1,8 @@
 import type { CSSProperties } from "react";
 import { motion } from "motion/react";
-import { Check, ChevronDown } from "lucide-react";
+import { Check } from "lucide-react";
 import {
-  gentleSpring,
-  motionEase,
+  bouncySpring,
   riseItem,
   staggerContainer,
 } from "../../app/motion";
@@ -11,7 +10,6 @@ import { PageHeader } from "../../components/ui/PageHeader";
 import { PageShell } from "../../components/ui/PageShell";
 import {
   type ThemeId,
-  type WallpaperFit,
   useSettingsStore,
 } from "../../stores/settingsStore";
 import { themeOptions } from "./themes";
@@ -31,27 +29,28 @@ function Toggle({
   onChange: (value: boolean) => void;
 }) {
   return (
-    <button
+    <motion.button
       className={styles.toggle}
       data-checked={checked}
       type="button"
       role="switch"
       aria-checked={checked}
+      whileHover={{ scale: 1.06 }}
+      whileTap={{ scale: 0.9 }}
+      transition={bouncySpring}
       onClick={() => onChange(!checked)}
     >
       <motion.span
         animate={{ x: checked ? 16 : 0 }}
-        transition={gentleSpring}
+        transition={bouncySpring}
       />
-    </button>
+    </motion.button>
   );
 }
 
 export function SettingsView() {
-  const fit = useSettingsStore((state) => state.wallpaperFit);
   const confirmDelete = useSettingsStore((state) => state.confirmDelete);
   const theme = useSettingsStore((state) => state.theme);
-  const setFit = useSettingsStore((state) => state.setWallpaperFit);
   const setConfirmDelete = useSettingsStore(
     (state) => state.setConfirmDelete,
   );
@@ -60,9 +59,8 @@ export function SettingsView() {
   return (
     <PageShell narrow>
       <PageHeader
-        kicker="Preferences"
         title="Settings"
-        description="Functional choices, without extra clutter."
+        description="Appearance and library behavior."
       />
 
       <motion.section
@@ -73,8 +71,8 @@ export function SettingsView() {
       >
         <motion.div className={styles.themeRow} variants={riseItem}>
           <div>
-            <strong>Color theme</strong>
-            <span>Change WallDrop’s accents and hero palette.</span>
+            <strong>Theme</strong>
+            <span>Choose WallDrop’s accent and hero colors.</span>
           </div>
 
           <div className={styles.themes}>
@@ -92,34 +90,23 @@ export function SettingsView() {
                   type="button"
                   style={themeStyle}
                   data-selected={selected}
-                  whileHover={{ y: -3, scale: 1.012 }}
-                  whileTap={{ scale: 0.975 }}
-                  transition={gentleSpring}
+                  aria-pressed={selected}
+                  whileHover={{ y: -4, scale: 1.035 }}
+                  whileTap={{ scale: 0.9 }}
+                  transition={bouncySpring}
                   onClick={() => setTheme(option.id as ThemeId)}
                 >
-                  {selected && (
-                    <motion.span
-                      className={styles.themeHighlight}
-                      layoutId="theme-highlight"
-                      transition={{ duration: 0.42, ease: motionEase }}
-                    />
-                  )}
-
-                  <span className={styles.swatch}>
+                  <span className={styles.swatch} aria-hidden="true">
                     <span />
                   </span>
-
-                  <span className={styles.themeCopy}>
-                    <strong>{option.label}</strong>
-                    <small>{option.description}</small>
-                  </span>
+                  <strong>{option.label}</strong>
 
                   {selected && (
                     <motion.span
                       className={styles.check}
-                      initial={{ opacity: 0, scale: 0.7 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      transition={gentleSpring}
+                      initial={{ opacity: 0, scale: 0.45 }}
+                      animate={{ opacity: 1, scale: [0.45, 1.24, 1] }}
+                      transition={{ duration: 0.4 }}
                     >
                       <Check size={13} />
                     </motion.span>
@@ -128,29 +115,6 @@ export function SettingsView() {
               );
             })}
           </div>
-        </motion.div>
-
-        <motion.div className={styles.row} variants={riseItem}>
-          <div>
-            <strong>Wallpaper fit</strong>
-            <span>Choose how images fill your desktop.</span>
-          </div>
-
-          <label className={styles.select}>
-            <select
-              value={fit}
-              aria-label="Wallpaper fit"
-              onChange={(event) =>
-                setFit(event.target.value as WallpaperFit)
-              }
-            >
-              <option value="fill">Fill</option>
-              <option value="fit">Fit</option>
-              <option value="stretch">Stretch</option>
-              <option value="center">Center</option>
-            </select>
-            <ChevronDown size={14} />
-          </label>
         </motion.div>
 
         <motion.div className={styles.row} variants={riseItem}>

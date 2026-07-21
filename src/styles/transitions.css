@@ -1,12 +1,12 @@
 :root {
-  --resize-dur: 420ms;
+  --resize-dur: 360ms;
   --resize-ease: cubic-bezier(0.16, 1, 0.3, 1);
-  --modal-open-dur: 390ms;
+  --modal-open-dur: 360ms;
   --modal-close-dur: 220ms;
   --modal-ease: cubic-bezier(0.16, 1, 0.3, 1);
   --check-dur: 560ms;
   --check-ease: cubic-bezier(0.16, 1, 0.3, 1);
-  --check-bob: cubic-bezier(0.2, 1.2, 0.4, 1);
+  --check-bob: cubic-bezier(0.2, 1.45, 0.35, 1);
 }
 
 .t-resize {
@@ -16,34 +16,11 @@
   will-change: width, height;
 }
 
-.t-modal {
-  transform-origin: center;
-  transform: translateY(22px) scale(0.97);
-  opacity: 0;
-  pointer-events: none;
-  transition:
-    transform var(--modal-open-dur) var(--modal-ease),
-    opacity var(--modal-open-dur) var(--modal-ease);
-  will-change: transform, opacity;
-}
-
-.t-modal.is-open {
-  transform: translateY(0) scale(1);
-  opacity: 1;
-  pointer-events: auto;
-}
-
-.t-modal.is-closing {
-  transform: translateY(14px) scale(0.982);
-  opacity: 0;
-  pointer-events: none;
-  transition-duration: var(--modal-close-dur);
-}
-
 .t-success-check {
   display: inline-block;
+  transform-origin: center;
   opacity: 0;
-  will-change: transform, opacity, filter;
+  will-change: transform, opacity;
 }
 
 .t-success-check svg {
@@ -59,12 +36,12 @@
 .t-success-check[data-state="in"] {
   animation:
     t-check-fade var(--check-dur) var(--check-ease) forwards,
-    t-check-blur var(--check-dur) var(--check-ease) forwards,
-    t-check-bob var(--check-dur) var(--check-bob) forwards;
+    t-check-bob var(--check-dur) var(--check-bob) forwards,
+    t-check-pop var(--check-dur) var(--check-bob) forwards;
 }
 
 .t-success-check[data-state="in"] svg path {
-  animation: t-check-draw 520ms var(--check-ease) 90ms forwards;
+  animation: t-check-draw 520ms var(--check-ease) 70ms forwards;
 }
 
 @keyframes t-check-fade {
@@ -72,14 +49,16 @@
   to { opacity: 1; }
 }
 
-@keyframes t-check-blur {
-  from { filter: blur(9px); }
-  to { filter: blur(0); }
+@keyframes t-check-bob {
+  from { translate: 0 34px; }
+  to { translate: 0 0; }
 }
 
-@keyframes t-check-bob {
-  from { translate: 0 28px; }
-  to { translate: 0 0; }
+@keyframes t-check-pop {
+  0% { scale: 0.65; }
+  62% { scale: 1.16; }
+  82% { scale: 0.94; }
+  100% { scale: 1; }
 }
 
 @keyframes t-check-draw {

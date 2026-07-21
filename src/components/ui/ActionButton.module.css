@@ -1,6 +1,5 @@
 .button {
   position: relative;
-  isolation: isolate;
   display: inline-flex;
   height: 42px;
   align-items: center;
@@ -14,36 +13,31 @@
   white-space: nowrap;
   cursor: pointer;
   transition:
-    color 240ms var(--ease-out),
-    border-color 240ms var(--ease-out),
-    background-color 300ms var(--ease-out),
-    box-shadow 300ms var(--ease-out),
-    opacity 180ms ease;
+    color 250ms ease,
+    border-color 250ms ease,
+    background-color 250ms ease,
+    box-shadow 280ms ease,
+    opacity 200ms ease;
 }
 
 .button:disabled {
   cursor: default;
-  opacity: 0.45;
+  opacity: 0.58;
 }
 
-.icon,
-.label {
+.button > span {
   position: relative;
-  z-index: 2;
-  display: inline-flex;
-  align-items: center;
-  color: inherit;
-  opacity: 1;
+  z-index: 1;
 }
 
 .icon {
-  justify-content: center;
+  display: grid;
+  place-items: center;
 }
 
-.icon svg {
-  display: block;
-  color: inherit;
-  stroke: currentColor;
+.label {
+  display: inline-flex;
+  align-items: center;
 }
 
 .primary {
@@ -56,21 +50,19 @@
 .primary::after {
   position: absolute;
   inset: 0;
-  z-index: 1;
   background:
     linear-gradient(
       110deg,
       transparent 20%,
-      rgb(255 255 255 / 42%),
+      rgb(255 255 255 / 46%),
       transparent 68%
     );
   content: "";
-  pointer-events: none;
   transform: translateX(-140%);
-  transition: transform 520ms var(--ease-out);
+  transition: transform 480ms var(--ease-out);
 }
 
-.primary:hover::after {
+.primary:not(:disabled):hover::after {
   transform: translateX(140%);
 }
 
@@ -80,8 +72,8 @@
   color: var(--text-secondary);
 }
 
-.secondary:hover {
-  border-color: color-mix(in srgb, var(--accent) 22%, var(--border-strong));
-  background: color-mix(in srgb, var(--accent) 5%, var(--surface-raised));
+.secondary:not(:disabled):hover {
+  border-color: rgb(255 255 255 / 20%);
+  background: rgb(255 255 255 / 5%);
   color: var(--text);
 }

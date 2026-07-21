@@ -5,17 +5,7 @@
   display: grid;
   place-items: center;
   padding: 28px;
-  background: rgb(0 0 0 / 78%);
-  opacity: 1;
-  backdrop-filter: blur(5px);
-  transition:
-    opacity var(--modal-close-dur) ease,
-    backdrop-filter var(--modal-close-dur) ease;
-}
-
-.backdrop[data-closing="true"] {
-  opacity: 0;
-  backdrop-filter: blur(0);
+  background: rgb(0 0 0 / 82%);
 }
 
 .modal {
@@ -26,7 +16,8 @@
   border: 1px solid var(--border-strong);
   border-radius: 22px;
   background: var(--surface-raised);
-  box-shadow: 0 38px 110px rgb(0 0 0 / 72%);
+  box-shadow: 0 34px 100px rgb(0 0 0 / 68%);
+  transform-origin: center;
 }
 
 .modal[data-wide="true"] {
@@ -41,6 +32,7 @@
   display: grid;
   width: 35px;
   height: 35px;
+  padding: 0;
   place-items: center;
   border: 1px solid var(--border);
   border-radius: 11px;
@@ -48,13 +40,11 @@
   color: var(--text-secondary);
   cursor: pointer;
   transition:
-    color 160ms ease,
-    background-color 160ms ease,
-    transform 300ms var(--ease-out);
+    color 220ms var(--ease-out),
+    background-color 220ms var(--ease-out);
 }
 
 .close:hover {
   color: var(--text);
-  background: rgb(255 255 255 / 8%);
-  transform: translateY(-2px) scale(1.04);
+  background: rgb(255 255 255 / 9%);
 }

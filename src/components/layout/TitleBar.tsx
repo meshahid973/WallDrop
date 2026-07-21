@@ -41,7 +41,10 @@ export function TitleBar() {
         <span data-tauri-drag-region>WallDrop</span>
       </div>
 
-      <div className={styles.controls}>
+      <div
+        className={styles.controls}
+        onDoubleClick={(event) => event.stopPropagation()}
+      >
         <button type="button" aria-label="Minimize" onClick={minimize}>
           <Minus size={14} />
         </button>

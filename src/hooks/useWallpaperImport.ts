@@ -1,5 +1,6 @@
 import { open } from "@tauri-apps/plugin-dialog";
 import { useCallback } from "react";
+import { toErrorMessage } from "../lib/errors";
 import { useUiStore } from "../stores/uiStore";
 import { useWallpaperStore } from "../stores/wallpaperStore";
 
@@ -10,13 +11,11 @@ const filters = [
   },
 ];
 
-function errorMessage(error: unknown): string {
-  return error instanceof Error ? error.message : String(error);
-}
-
 export function useWallpaperImport() {
   const importing = useWallpaperStore((state) => state.importing);
+  const selecting = useWallpaperStore((state) => state.selecting);
   const importPaths = useWallpaperStore((state) => state.importPaths);
+  const setSelecting = useWallpaperStore((state) => state.setSelecting);
   const showNotice = useUiStore((state) => state.showNotice);
 
   const importSelectedPaths = useCallback(
@@ -24,7 +23,7 @@ export function useWallpaperImport() {
       try {
         return await importPaths(paths);
       } catch (error) {
-        showNotice(`Import failed: ${errorMessage(error)}`);
+        showNotice(`Import failed: ${toErrorMessage(error)}`, "error");
         return 0;
       }
     },
@@ -32,12 +31,39 @@ export function useWallpaperImport() {
   );
 
   const pickWallpapers = useCallback(async () => {
-    const selection = await open({ multiple: true, directory: false, filters });
-    if (!selection) return 0;
+    const state = useWallpaperStore.getState();
 
-    const paths = Array.isArray(selection) ? selection : [selection];
-    return importSelectedPaths(paths);
-  }, [importSelectedPaths]);
+    if (state.selecting || state.importing) return 0;
 
-  return { importing, pickWallpapers, importSelectedPaths };
+    setSelecting(true);
+
+    try {
+      const selection = await open({
+        multiple: true,
+        directory: false,
+        filters,
+      });
+
+      if (!selection) return 0;
+
+      const paths = Array.isArray(selection) ? selection : [selection];
+      return await importSelectedPaths(paths);
+    } catch (error) {
+      showNotice(
+        `Could not open the image picker: ${toErrorMessage(error)}`,
+        "error",
+      );
+      return 0;
+    } finally {
+      setSelecting(false);
+    }
+  }, [importSelectedPaths, setSelecting, showNotice]);
+
+  return {
+    busy: importing || selecting,
+    importing,
+    selecting,
+    pickWallpapers,
+    importSelectedPaths,
+  };
 }
