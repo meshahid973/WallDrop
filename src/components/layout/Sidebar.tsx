@@ -1,9 +1,7 @@
 import { AnimatePresence, motion } from "motion/react";
-import {
-  PanelLeftClose,
-  PanelLeftOpen,
-} from "lucide-react";
+import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import clsx from "clsx";
+import { gentleSpring, motionEase } from "../../app/motion";
 import { useUiStore } from "../../stores/uiStore";
 import { navigationItems } from "./navigation";
 import styles from "./Sidebar.module.css";
@@ -19,7 +17,7 @@ export function Sidebar() {
       className={styles.sidebar}
       data-collapsed={collapsed}
       animate={{ width: collapsed ? 66 : 184 }}
-      transition={{ type: "spring", stiffness: 320, damping: 31 }}
+      transition={gentleSpring}
     >
       <nav className={styles.navigation} aria-label="Main navigation">
         {navigationItems.map(({ id, label, icon: Icon }) => {
@@ -33,26 +31,23 @@ export function Sidebar() {
               aria-label={label}
               aria-current={active ? "page" : undefined}
               title={collapsed ? label : undefined}
-              whileHover={{ x: collapsed ? 0 : 4 }}
-              whileTap={{ scale: 0.96 }}
-              transition={{ type: "spring", stiffness: 430, damping: 28 }}
+              whileHover={{ x: collapsed ? 0 : 3 }}
+              whileTap={{ scale: 0.975 }}
+              transition={gentleSpring}
               onClick={() => setActiveView(id)}
             >
               {active && (
                 <motion.span
                   className={styles.highlight}
                   layoutId="sidebar-highlight"
-                  transition={{ type: "spring", stiffness: 440, damping: 34 }}
+                  transition={{ duration: 0.38, ease: motionEase }}
                 />
               )}
 
               <motion.span
                 className={styles.iconWrap}
-                animate={{
-                  scale: active ? 1.08 : 1,
-                  rotate: active ? -3 : 0,
-                }}
-                transition={{ type: "spring", stiffness: 420, damping: 28 }}
+                animate={{ scale: active ? 1.06 : 1 }}
+                transition={gentleSpring}
               >
                 <Icon size={17} strokeWidth={1.8} />
               </motion.span>
@@ -64,7 +59,7 @@ export function Sidebar() {
                     initial={{ opacity: 0, x: -10, filter: "blur(4px)" }}
                     animate={{ opacity: 1, x: 0, filter: "blur(0px)" }}
                     exit={{ opacity: 0, x: -8, filter: "blur(3px)" }}
-                    transition={{ duration: 0.22 }}
+                    transition={{ duration: 0.32, ease: motionEase }}
                   >
                     {label}
                   </motion.span>
@@ -81,7 +76,8 @@ export function Sidebar() {
         aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
         title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
         whileHover={{ y: -2 }}
-        whileTap={{ scale: 0.96 }}
+        whileTap={{ scale: 0.975 }}
+        transition={gentleSpring}
         onClick={toggleSidebar}
       >
         {collapsed ? (

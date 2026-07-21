@@ -2,7 +2,7 @@ import { type ReactNode, useCallback, useEffect, useState } from "react";
 import { X } from "lucide-react";
 import styles from "./ModalShell.module.css";
 
-const CLOSE_MS = 150;
+const CLOSE_MS = 220;
 
 type Props = {
   children: ReactNode;

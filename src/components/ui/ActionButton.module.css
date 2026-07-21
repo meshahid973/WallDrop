@@ -13,10 +13,10 @@
   white-space: nowrap;
   cursor: pointer;
   transition:
-    color 170ms ease,
-    border-color 170ms ease,
-    background-color 170ms ease,
-    box-shadow 190ms ease;
+    color 250ms ease,
+    border-color 250ms ease,
+    background-color 250ms ease,
+    box-shadow 280ms ease;
 }
 
 .button > span {

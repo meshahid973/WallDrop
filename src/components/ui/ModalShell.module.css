@@ -50,11 +50,11 @@
   transition:
     color 160ms ease,
     background-color 160ms ease,
-    transform 180ms var(--ease-out);
+    transform 300ms var(--ease-out);
 }
 
 .close:hover {
   color: var(--text);
   background: rgb(255 255 255 / 8%);
-  transform: rotate(8deg) scale(1.05);
+  transform: translateY(-2px) scale(1.04);
 }

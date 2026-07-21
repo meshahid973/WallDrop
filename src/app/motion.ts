@@ -1,13 +1,25 @@
-import type { Variants } from "motion/react";
+import type { Transition, Variants } from "motion/react";
 
-export const easeOut = [0.22, 1, 0.36, 1] as const;
+export const motionEase = [0.16, 1, 0.3, 1] as const;
+
+export const smoothTransition = {
+  duration: 0.48,
+  ease: motionEase,
+} satisfies Transition;
+
+export const gentleSpring = {
+  type: "spring",
+  stiffness: 190,
+  damping: 25,
+  mass: 0.82,
+} satisfies Transition;
 
 export const pageVariants = {
   hidden: {
     opacity: 0,
-    y: 24,
-    scale: 0.985,
-    filter: "blur(5px)",
+    y: 22,
+    scale: 0.988,
+    filter: "blur(8px)",
   },
   visible: {
     opacity: 1,
@@ -15,18 +27,18 @@ export const pageVariants = {
     scale: 1,
     filter: "blur(0px)",
     transition: {
-      duration: 0.48,
-      ease: easeOut,
+      duration: 0.56,
+      ease: motionEase,
     },
   },
   exit: {
     opacity: 0,
-    y: -16,
-    scale: 0.99,
-    filter: "blur(3px)",
+    y: -12,
+    scale: 0.994,
+    filter: "blur(5px)",
     transition: {
-      duration: 0.26,
-      ease: easeOut,
+      duration: 0.3,
+      ease: motionEase,
     },
   },
 } satisfies Variants;
@@ -35,8 +47,8 @@ export const staggerContainer = {
   hidden: {},
   visible: {
     transition: {
-      staggerChildren: 0.08,
-      delayChildren: 0.04,
+      staggerChildren: 0.105,
+      delayChildren: 0.08,
     },
   },
 } satisfies Variants;
@@ -44,14 +56,16 @@ export const staggerContainer = {
 export const riseItem = {
   hidden: {
     opacity: 0,
-    y: 18,
+    y: 20,
+    filter: "blur(5px)",
   },
   visible: {
     opacity: 1,
     y: 0,
+    filter: "blur(0px)",
     transition: {
-      duration: 0.44,
-      ease: easeOut,
+      duration: 0.52,
+      ease: motionEase,
     },
   },
 } satisfies Variants;

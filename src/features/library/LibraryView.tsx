@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { motion } from "motion/react";
+import { motionEase } from "../../app/motion";
 import { ImagePlus, Images, Search } from "lucide-react";
 import { ActionButton } from "../../components/ui/ActionButton";
 import { EmptyPanel } from "../../components/ui/EmptyPanel";
@@ -61,7 +62,7 @@ export function LibraryView() {
         className={styles.toolbar}
         initial={{ opacity: 0, y: 14 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.1, duration: 0.38 }}
+        transition={{ delay: 0.12, duration: 0.52, ease: motionEase }}
       >
         <label className={styles.search}>
           <Search size={16} />
@@ -85,7 +86,7 @@ export function LibraryView() {
                 <motion.span
                   className={styles.filterHighlight}
                   layoutId="library-filter"
-                  transition={{ type: "spring", stiffness: 430, damping: 34 }}
+                  transition={{ duration: 0.38, ease: motionEase }}
                 />
               )}
               <span className={styles.filterLabel}>{value}</span>
@@ -106,7 +107,7 @@ export function LibraryView() {
           className={styles.empty}
           initial={{ opacity: 0, y: 18 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.14, duration: 0.4 }}
+          transition={{ delay: 0.16, duration: 0.52, ease: motionEase }}
         >
           <EmptyPanel
             icon={Images}

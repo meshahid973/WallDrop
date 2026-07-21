@@ -158,8 +158,8 @@
   background: #171717;
   cursor: pointer;
   transition:
-    background-color 160ms ease,
-    border-color 160ms ease;
+    background-color 240ms ease,
+    border-color 240ms ease;
 }
 
 .toggle span {

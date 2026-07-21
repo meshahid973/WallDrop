@@ -1,6 +1,6 @@
 import { motion } from "motion/react";
 import { ArrowRight, ImagePlus, Images } from "lucide-react";
-import { riseItem, staggerContainer } from "../../app/motion";
+import { gentleSpring, motionEase, riseItem, staggerContainer } from "../../app/motion";
 import { ActionButton } from "../../components/ui/ActionButton";
 import { EmptyPanel } from "../../components/ui/EmptyPanel";
 import { PageShell } from "../../components/ui/PageShell";
@@ -42,10 +42,9 @@ export function HomeView() {
               <span className={styles.wordMask} key={word}>
                 <motion.span
                   variants={{
-                    hidden: { y: "115%", rotate: 2 },
+                    hidden: { y: "115%" },
                     visible: {
                       y: "0%",
-                      rotate: 0,
                       transition: {
                         duration: 0.62,
                         ease: [0.22, 1, 0.36, 1],
@@ -85,12 +84,12 @@ export function HomeView() {
         <motion.div
           className={styles.poster}
           variants={{
-            hidden: { opacity: 0, x: 48, rotate: 4, scale: 0.92 },
+            hidden: { opacity: 0, x: 48, scale: 0.94, filter: "blur(8px)" },
             visible: {
               opacity: 1,
               x: 0,
-              rotate: 0,
               scale: 1,
+              filter: "blur(0px)",
               transition: {
                 duration: 0.72,
                 delay: 0.12,
@@ -98,13 +97,13 @@ export function HomeView() {
               },
             },
           }}
-          whileHover={{ y: -8, rotate: -1, scale: 1.015 }}
-          transition={{ type: "spring", stiffness: 250, damping: 24 }}
+          whileHover={{ y: -7, scale: 1.012 }}
+          transition={gentleSpring}
         >
           <motion.div
             className={styles.posterBack}
-            animate={{ rotate: [3, 5, 3], y: [0, -5, 0] }}
-            transition={{ duration: 7, repeat: Infinity, ease: "easeInOut" }}
+            animate={{ y: [0, -5, 0] }}
+            transition={{ duration: 7.5, repeat: Infinity, ease: "easeInOut" }}
           />
 
           <motion.div
@@ -135,13 +134,13 @@ export function HomeView() {
 
           <motion.span
             className={styles.spark}
-            animate={{ y: [0, -10, 0], rotate: [0, 18, 0] }}
+            animate={{ y: [0, -10, 0], scale: [1, 1.08, 1] }}
             transition={{ duration: 4.8, repeat: Infinity, ease: "easeInOut" }}
           />
           <motion.span
             className={styles.orbit}
-            animate={{ rotate: 360 }}
-            transition={{ duration: 24, repeat: Infinity, ease: "linear" }}
+            animate={{ opacity: [0.42, 0.72, 0.42], scale: [1, 1.04, 1] }}
+            transition={{ duration: 6.5, repeat: Infinity, ease: "easeInOut" }}
           />
         </motion.div>
 
@@ -160,7 +159,7 @@ export function HomeView() {
         className={styles.librarySection}
         initial={{ opacity: 0, y: 24 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.26, duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+        transition={{ delay: 0.28, duration: 0.58, ease: motionEase }}
       >
         <div className={styles.sectionHeader}>
           <div>
@@ -170,8 +169,9 @@ export function HomeView() {
 
           <motion.button
             type="button"
-            whileHover={{ x: 4 }}
-            whileTap={{ scale: 0.96 }}
+            whileHover={{ x: 3 }}
+            whileTap={{ scale: 0.975 }}
+            transition={gentleSpring}
             onClick={() => setActiveView("library")}
           >
             View all

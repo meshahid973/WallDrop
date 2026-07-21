@@ -9,7 +9,7 @@ import { useWallpaperActions } from "../hooks/useWallpaperActions";
 import { useSettingsStore } from "../stores/settingsStore";
 import { useUiStore } from "../stores/uiStore";
 import { useWallpaperStore } from "../stores/wallpaperStore";
-import { pageVariants } from "./motion";
+import { gentleSpring, motionEase, pageVariants } from "./motion";
 import { viewRegistry } from "./viewRegistry";
 import styles from "./App.module.css";
 
@@ -35,8 +35,8 @@ export default function App() {
 
   return (
     <MotionConfig
-      reducedMotion="user"
-      transition={{ duration: 0.36, ease: [0.22, 1, 0.36, 1] }}
+      reducedMotion="never"
+      transition={{ duration: 0.48, ease: motionEase }}
     >
       <div className={styles.shell} data-theme={theme}>
         <TitleBar />
@@ -77,10 +77,10 @@ export default function App() {
               className={styles.notice}
               data-tone={notice.tone}
               role="status"
-              initial={{ opacity: 0, y: 18, scale: 0.94 }}
+              initial={{ opacity: 0, y: 20, scale: 0.96 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: 10, scale: 0.98 }}
-              transition={{ type: "spring", stiffness: 360, damping: 27 }}
+              exit={{ opacity: 0, y: 12, scale: 0.98 }}
+              transition={gentleSpring}
             >
               <Info size={15} />
               <span>{notice.message}</span>

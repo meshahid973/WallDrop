@@ -1,5 +1,6 @@
 import { motion } from "motion/react";
 import { Check, ChevronDown } from "lucide-react";
+import { gentleSpring, motionEase } from "../../app/motion";
 import { PageHeader } from "../../components/ui/PageHeader";
 import { PageShell } from "../../components/ui/PageShell";
 import {
@@ -28,7 +29,7 @@ function Toggle({
     >
       <motion.span
         animate={{ x: checked ? 16 : 0 }}
-        transition={{ type: "spring", stiffness: 500, damping: 35 }}
+        transition={gentleSpring}
       />
     </button>
   );
@@ -60,8 +61,8 @@ export function SettingsView() {
           hidden: {},
           visible: {
             transition: {
-              staggerChildren: 0.08,
-              delayChildren: 0.08,
+              staggerChildren: 0.11,
+              delayChildren: 0.1,
             },
           },
         }}
@@ -79,15 +80,16 @@ export function SettingsView() {
                 type="button"
                 data-theme-option={option.id}
                 data-selected={theme === option.id}
-                whileHover={{ y: -3, scale: 1.015 }}
-                whileTap={{ scale: 0.97 }}
+                whileHover={{ y: -2, scale: 1.01 }}
+                whileTap={{ scale: 0.975 }}
+                transition={gentleSpring}
                 onClick={() => setTheme(option.id as ThemeId)}
               >
                 {theme === option.id && (
                   <motion.span
                     className={styles.themeHighlight}
                     layoutId="theme-highlight"
-                    transition={{ type: "spring", stiffness: 400, damping: 32 }}
+                    transition={{ duration: 0.38, ease: motionEase }}
                   />
                 )}
                 <span className={styles.swatch} />
@@ -145,8 +147,8 @@ const rowVariants = {
     opacity: 1,
     y: 0,
     transition: {
-      duration: 0.4,
-      ease: [0.22, 1, 0.36, 1] as const,
+      duration: 0.52,
+      ease: motionEase,
     },
   },
 };

@@ -1,12 +1,12 @@
 :root {
-  --resize-dur: 320ms;
-  --resize-ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --modal-open-dur: 320ms;
-  --modal-close-dur: 180ms;
-  --modal-ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --check-dur: 520ms;
-  --check-ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --check-bob: cubic-bezier(0.34, 1.35, 0.64, 1);
+  --resize-dur: 420ms;
+  --resize-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --modal-open-dur: 390ms;
+  --modal-close-dur: 220ms;
+  --modal-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --check-dur: 560ms;
+  --check-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --check-bob: cubic-bezier(0.2, 1.2, 0.4, 1);
 }
 
 .t-resize {
@@ -18,7 +18,7 @@
 
 .t-modal {
   transform-origin: center;
-  transform: translateY(18px) scale(0.965);
+  transform: translateY(22px) scale(0.97);
   opacity: 0;
   pointer-events: none;
   transition:
@@ -34,7 +34,7 @@
 }
 
 .t-modal.is-closing {
-  transform: translateY(12px) scale(0.97);
+  transform: translateY(14px) scale(0.982);
   opacity: 0;
   pointer-events: none;
   transition-duration: var(--modal-close-dur);
@@ -42,7 +42,6 @@
 
 .t-success-check {
   display: inline-block;
-  transform-origin: center;
   opacity: 0;
   will-change: transform, opacity, filter;
 }
@@ -60,13 +59,12 @@
 .t-success-check[data-state="in"] {
   animation:
     t-check-fade var(--check-dur) var(--check-ease) forwards,
-    t-check-rotate var(--check-dur) var(--check-ease) forwards,
     t-check-blur var(--check-dur) var(--check-ease) forwards,
     t-check-bob var(--check-dur) var(--check-bob) forwards;
 }
 
 .t-success-check[data-state="in"] svg path {
-  animation: t-check-draw 500ms var(--check-ease) 80ms forwards;
+  animation: t-check-draw 520ms var(--check-ease) 90ms forwards;
 }
 
 @keyframes t-check-fade {
@@ -74,39 +72,16 @@
   to { opacity: 1; }
 }
 
-@keyframes t-check-rotate {
-  from { transform: rotate(80deg); }
-  to { transform: rotate(0deg); }
-}
-
 @keyframes t-check-blur {
-  from { filter: blur(10px); }
+  from { filter: blur(9px); }
   to { filter: blur(0); }
 }
 
 @keyframes t-check-bob {
-  from { translate: 0 40px; }
+  from { translate: 0 28px; }
   to { translate: 0 0; }
 }
 
 @keyframes t-check-draw {
   to { stroke-dashoffset: 0; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .t-resize,
-  .t-modal,
-  .t-success-check {
-    transition: none !important;
-    animation: none !important;
-  }
-
-  .t-success-check {
-    opacity: 1;
-  }
-
-  .t-success-check svg path {
-    animation: none !important;
-    stroke-dashoffset: 0 !important;
-  }
 }

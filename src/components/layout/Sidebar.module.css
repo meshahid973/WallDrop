@@ -34,8 +34,8 @@
   white-space: nowrap;
   cursor: pointer;
   transition:
-    color 170ms ease,
-    background-color 170ms ease;
+    color 250ms ease,
+    background-color 250ms ease;
 }
 
 .sidebar[data-collapsed="true"] .item {

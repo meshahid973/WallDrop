@@ -18,8 +18,8 @@
   background: var(--surface);
   color: var(--text-muted);
   transition:
-    border-color 160ms ease,
-    background-color 160ms ease;
+    border-color 240ms ease,
+    background-color 240ms ease;
 }
 
 .search:focus-within {

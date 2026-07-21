@@ -1,5 +1,6 @@
-import { motion, useReducedMotion } from "motion/react";
+import { motion } from "motion/react";
 import type { LucideIcon } from "lucide-react";
+import { smoothTransition } from "../../app/motion";
 import styles from "./EmptyPanel.module.css";
 
 type Tone = "accent" | "warm" | "neutral";
@@ -17,15 +18,13 @@ export function EmptyPanel({
   description,
   tone = "neutral",
 }: Props) {
-  const reduceMotion = useReducedMotion();
-
   return (
     <motion.div
       className={styles.panel}
       data-tone={tone}
-      initial={reduceMotion ? false : { opacity: 0, y: 7 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+      initial={{ opacity: 0, y: 12, filter: "blur(4px)" }}
+      animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+      transition={smoothTransition}
     >
       <span className={styles.icon}>
         <Icon size={19} strokeWidth={1.7} />
