@@ -54,7 +54,8 @@ export function TitleBar() {
         <button
           className={styles.close}
           type="button"
-          aria-label="Close"
+          aria-label="Hide WallDrop to tray"
+          title="Hide to tray"
           onClick={close}
         >
           <X size={15} />

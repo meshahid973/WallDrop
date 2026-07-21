@@ -11,8 +11,8 @@
 .modal {
   position: relative;
   width: min(100%, 460px);
-  max-height: calc(100vh - 100px);
-  overflow: hidden;
+  max-height: calc(100dvh - var(--titlebar-height) - 36px);
+  overflow: auto;
   border: 1px solid var(--border-strong);
   border-radius: 22px;
   background: var(--surface-raised);

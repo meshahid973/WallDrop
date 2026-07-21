@@ -8,10 +8,10 @@ import {
 } from "react";
 import { motion } from "motion/react";
 import { X } from "lucide-react";
-import { bouncySpring } from "../../app/motion";
+import { quickSpring, softSpring } from "../../app/motion";
 import styles from "./ModalShell.module.css";
 
-const CLOSE_MS = 220;
+const CLOSE_MS = 170;
 const FOCUSABLE = [
   "button:not([disabled])",
   "[href]",
@@ -20,6 +20,7 @@ const FOCUSABLE = [
   "textarea:not([disabled])",
   "[tabindex]:not([tabindex='-1'])",
 ].join(",");
+const AUTOFOCUS = "[data-autofocus]:not([disabled])";
 
 type Props = {
   children: ReactNode;
@@ -48,9 +49,11 @@ export function ModalShell({ children, label, onClose, wide = false }: Props) {
         : null;
 
     const frame = window.requestAnimationFrame(() => {
+      const preferred =
+        modalRef.current?.querySelector<HTMLElement>(AUTOFOCUS);
       const first =
         modalRef.current?.querySelector<HTMLElement>(FOCUSABLE);
-      (first ?? modalRef.current)?.focus();
+      (preferred ?? first ?? modalRef.current)?.focus();
     });
 
     return () => {
@@ -103,7 +106,7 @@ export function ModalShell({ children, label, onClose, wide = false }: Props) {
       data-closing={closing}
       initial={{ opacity: 0 }}
       animate={{ opacity: closing ? 0 : 1 }}
-      transition={{ duration: closing ? 0.2 : 0.28 }}
+      transition={{ duration: closing ? 0.14 : 0.18 }}
       onMouseDown={close}
     >
       <motion.section
@@ -114,13 +117,17 @@ export function ModalShell({ children, label, onClose, wide = false }: Props) {
         aria-modal="true"
         aria-label={label}
         tabIndex={-1}
-        initial={{ opacity: 0, y: 28, scale: 0.9 }}
+        initial={{ opacity: 0, y: 20, scale: 0.96 }}
         animate={
           closing
-            ? { opacity: 0, y: 18, scale: 0.96 }
+            ? { opacity: 0, y: 8, scale: 0.985 }
             : { opacity: 1, y: 0, scale: 1 }
         }
-        transition={closing ? { duration: 0.2 } : bouncySpring}
+        transition={
+          closing
+            ? { duration: 0.14 }
+            : { ...softSpring, delay: 0.045 }
+        }
         onKeyDown={handleKeyDown}
         onMouseDown={(event) => event.stopPropagation()}
       >
@@ -128,9 +135,9 @@ export function ModalShell({ children, label, onClose, wide = false }: Props) {
           className={styles.close}
           type="button"
           aria-label="Close"
-          whileHover={{ y: -3, scale: 1.08 }}
+          whileHover={{ y: -2, scale: 1.07 }}
           whileTap={{ scale: 0.88 }}
-          transition={bouncySpring}
+          transition={quickSpring}
           onClick={close}
         >
           <X size={16} />

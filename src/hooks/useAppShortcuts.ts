@@ -20,9 +20,20 @@ function isTypingTarget(target: EventTarget | null): boolean {
 
 export function useAppShortcuts() {
   const setActiveView = useUiStore((state) => state.setActiveView);
+  const requestSearchFocus = useUiStore(
+    (state) => state.requestSearchFocus,
+  );
 
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
+      const modifier = event.ctrlKey || event.metaKey;
+
+      if (modifier && event.key.toLowerCase() === "f") {
+        event.preventDefault();
+        requestSearchFocus();
+        return;
+      }
+
       if (isTypingTarget(event.target)) return;
 
       if (
@@ -47,5 +58,5 @@ export function useAppShortcuts() {
     return () => {
       window.removeEventListener("keydown", onKeyDown);
     };
-  }, [setActiveView]);
+  }, [requestSearchFocus, setActiveView]);
 }

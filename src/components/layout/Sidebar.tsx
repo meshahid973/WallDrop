@@ -2,9 +2,9 @@ import { AnimatePresence, motion } from "motion/react";
 import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import clsx from "clsx";
 import {
-  bouncySpring,
   layoutSpring,
   motionEase,
+  quickSpring,
 } from "../../app/motion";
 import { useUiStore } from "../../stores/uiStore";
 import { navigationItems } from "./navigation";
@@ -35,16 +35,16 @@ export function Sidebar() {
               aria-label={label}
               aria-current={active ? "page" : undefined}
               title={collapsed ? label : undefined}
-              whileHover={{ x: collapsed ? 0 : 4, scale: 1.015 }}
-              whileTap={{ scale: 0.94 }}
-              transition={bouncySpring}
+              whileHover={{ x: collapsed ? 0 : 3, scale: 1.012 }}
+              whileTap={{ scale: 0.95 }}
+              transition={quickSpring}
               onClick={() => setActiveView(id)}
             >
               {active && (
                 <motion.span
                   className={styles.highlight}
                   layoutId="sidebar-highlight"
-                  transition={bouncySpring}
+                  transition={layoutSpring}
                 />
               )}
 
@@ -52,9 +52,9 @@ export function Sidebar() {
                 className={styles.iconWrap}
                 animate={{
                   y: active ? -1 : 0,
-                  scale: active ? 1.1 : 1,
+                  scale: active ? 1.08 : 1,
                 }}
-                transition={bouncySpring}
+                transition={quickSpring}
               >
                 <Icon size={17} strokeWidth={1.8} />
               </motion.span>
@@ -63,10 +63,10 @@ export function Sidebar() {
                 {!collapsed && (
                   <motion.span
                     className={styles.label}
-                    initial={{ opacity: 0, x: -10 }}
+                    initial={{ opacity: 0, x: -8 }}
                     animate={{ opacity: 1, x: 0 }}
-                    exit={{ opacity: 0, x: -8 }}
-                    transition={{ duration: 0.28, ease: motionEase }}
+                    exit={{ opacity: 0, x: -6 }}
+                    transition={{ duration: 0.22, ease: motionEase }}
                   >
                     {label}
                   </motion.span>
@@ -82,9 +82,9 @@ export function Sidebar() {
         type="button"
         aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
         title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-        whileHover={{ y: -3, scale: 1.025 }}
-        whileTap={{ scale: 0.92 }}
-        transition={bouncySpring}
+        whileHover={{ y: -2, scale: 1.02 }}
+        whileTap={{ scale: 0.93 }}
+        transition={quickSpring}
         onClick={toggleSidebar}
       >
         {collapsed ? (

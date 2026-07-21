@@ -1,4 +1,4 @@
-.empty {
+.state {
   display: grid;
   min-height: 430px;
   place-items: center;
@@ -8,6 +8,6 @@
   background: rgb(7 7 7 / 90%);
 }
 
-.empty > div {
+.state > * {
   width: min(100%, 520px);
 }

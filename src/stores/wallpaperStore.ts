@@ -7,7 +7,9 @@ import {
 import {
   deleteWallpaperFiles,
   importWallpaperFiles,
+  repairWallpaperThumbnail,
 } from "../native/wallpapers";
+import { useRuntimeStore } from "./runtimeStore";
 import type { Wallpaper } from "../types/wallpaper";
 
 export type ImportResult = {
@@ -27,10 +29,15 @@ type WallpaperState = {
   dragActive: boolean;
   previewId: string | null;
   hoveredWallpaperId: string | null;
+  brokenThumbnailIds: string[];
+  thumbnailRevisions: Record<string, number>;
   importResult: ImportResult | null;
   hydrate: () => Promise<LibraryLoadResult>;
   importPaths: (paths: string[]) => Promise<number>;
   toggleFavorite: (id: string) => Promise<boolean>;
+  renameWallpaper: (id: string, name: string) => Promise<string>;
+  repairThumbnail: (id: string) => Promise<boolean>;
+  markThumbnailBroken: (id: string) => void;
   removeWallpaper: (id: string) => Promise<boolean>;
   setSelecting: (active: boolean) => void;
   setPreview: (id: string | null) => void;
@@ -45,6 +52,16 @@ function sameValue<T>(current: T, next: T) {
   return Object.is(current, next);
 }
 
+function cleanName(name: string): string {
+  const normalized = name.replace(/\s+/g, " ").trim();
+
+  if (!normalized) {
+    throw new Error("Wallpaper name cannot be empty.");
+  }
+
+  return normalized.slice(0, 80);
+}
+
 export const useWallpaperStore = create<WallpaperState>()((set, get) => ({
   wallpapers: [],
   libraryStatus: "idle",
@@ -54,6 +71,8 @@ export const useWallpaperStore = create<WallpaperState>()((set, get) => ({
   dragActive: false,
   previewId: null,
   hoveredWallpaperId: null,
+  brokenThumbnailIds: [],
+  thumbnailRevisions: {},
   importResult: null,
 
   hydrate: () => {
@@ -62,6 +81,7 @@ export const useWallpaperStore = create<WallpaperState>()((set, get) => ({
         wallpapers: get().wallpapers,
         recovered: false,
         removedBrokenEntries: 0,
+        brokenThumbnailIds: get().brokenThumbnailIds,
       });
     }
 
@@ -73,9 +93,21 @@ export const useWallpaperStore = create<WallpaperState>()((set, get) => ({
       .then((result) => {
         set({
           wallpapers: result.wallpapers,
+          brokenThumbnailIds: result.brokenThumbnailIds,
           libraryStatus: "ready",
           libraryError: null,
         });
+
+        const currentId =
+          useRuntimeStore.getState().currentWallpaperId;
+
+        if (
+          currentId &&
+          !result.wallpapers.some((item) => item.id === currentId)
+        ) {
+          useRuntimeStore.getState().setCurrentWallpaper(null);
+        }
+
         return result;
       })
       .catch((error: unknown) => {
@@ -163,6 +195,65 @@ export const useWallpaperStore = create<WallpaperState>()((set, get) => ({
     }
   },
 
+  renameWallpaper: async (id, name) => {
+    const previous = get().wallpapers;
+    const nextName = cleanName(name);
+    const target = previous.find((item) => item.id === id);
+
+    if (!target) {
+      throw new Error("Wallpaper no longer exists.");
+    }
+
+    if (target.name === nextName) return nextName;
+
+    const wallpapers = previous.map((wallpaper) =>
+      wallpaper.id === id
+        ? { ...wallpaper, name: nextName }
+        : wallpaper,
+    );
+
+    set({ wallpapers });
+
+    try {
+      await saveLibrary(wallpapers);
+      return nextName;
+    } catch (error) {
+      set({ wallpapers: previous });
+      throw error;
+    }
+  },
+
+  repairThumbnail: async (id) => {
+    const wallpaper = get().wallpapers.find((item) => item.id === id);
+    if (!wallpaper) return false;
+
+    await repairWallpaperThumbnail(wallpaper);
+
+    set((state) => ({
+      brokenThumbnailIds: state.brokenThumbnailIds.filter(
+        (item) => item !== id,
+      ),
+      thumbnailRevisions: {
+        ...state.thumbnailRevisions,
+        [id]: (state.thumbnailRevisions[id] ?? 0) + 1,
+      },
+    }));
+
+    return true;
+  },
+
+  markThumbnailBroken: (id) =>
+    set((state) =>
+      state.brokenThumbnailIds.includes(id)
+        ? state
+        : {
+            brokenThumbnailIds: [
+              ...state.brokenThumbnailIds,
+              id,
+            ],
+          },
+    ),
+
   removeWallpaper: async (id) => {
     const previous = get().wallpapers;
     const wallpaper = previous.find((item) => item.id === id);
@@ -175,6 +266,9 @@ export const useWallpaperStore = create<WallpaperState>()((set, get) => ({
       previewId: state.previewId === id ? null : state.previewId,
       hoveredWallpaperId:
         state.hoveredWallpaperId === id ? null : state.hoveredWallpaperId,
+      brokenThumbnailIds: state.brokenThumbnailIds.filter(
+        (item) => item !== id,
+      ),
     }));
 
     try {
@@ -183,6 +277,8 @@ export const useWallpaperStore = create<WallpaperState>()((set, get) => ({
       set({ wallpapers: previous });
       throw error;
     }
+
+    useRuntimeStore.getState().clearCurrentIf(id);
 
     try {
       await deleteWallpaperFiles(wallpaper);

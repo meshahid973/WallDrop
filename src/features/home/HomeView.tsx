@@ -1,18 +1,20 @@
 import { motion } from "motion/react";
 import { ArrowRight, ImagePlus, Images } from "lucide-react";
 import {
-  gentleSpring,
   motionEase,
   riseItem,
+  softSpring,
   staggerContainer,
 } from "../../app/motion";
 import { ActionButton } from "../../components/ui/ActionButton";
 import { EmptyPanel } from "../../components/ui/EmptyPanel";
 import { PageShell } from "../../components/ui/PageShell";
 import { WallpaperGrid } from "../../components/wallpaper/WallpaperGrid";
+import { useDocumentVisibility } from "../../hooks/useDocumentVisibility";
 import { useWallpaperActions } from "../../hooks/useWallpaperActions";
 import { useWallpaperImport } from "../../hooks/useWallpaperImport";
 import { wallpaperAssetUrl } from "../../native/wallpapers";
+import { useRuntimeStore } from "../../stores/runtimeStore";
 import { useUiStore } from "../../stores/uiStore";
 import { useWallpaperStore } from "../../stores/wallpaperStore";
 import styles from "./HomeView.module.css";
@@ -20,10 +22,21 @@ import styles from "./HomeView.module.css";
 const headline = ["MAKE", "YOUR", "DESKTOP", "YOURS."];
 
 export function HomeView() {
+  const documentVisible = useDocumentVisibility();
   const setActiveView = useUiStore((state) => state.setActiveView);
   const wallpapers = useWallpaperStore((state) => state.wallpapers);
   const setPreview = useWallpaperStore((state) => state.setPreview);
-  const { remove, toggleFavorite } = useWallpaperActions();
+  const brokenThumbnailIds = useWallpaperStore(
+    (state) => state.brokenThumbnailIds,
+  );
+  const thumbnailRevisions = useWallpaperStore(
+    (state) => state.thumbnailRevisions,
+  );
+  const currentWallpaperId = useRuntimeStore(
+    (state) => state.currentWallpaperId,
+  );
+  const { repairThumbnail, toggleFavorite } =
+    useWallpaperActions();
   const {
     busy,
     importing,
@@ -31,7 +44,15 @@ export function HomeView() {
     pickWallpapers,
   } = useWallpaperImport();
 
-  const current = wallpapers[0];
+  const current =
+    wallpapers.find((item) => item.id === currentWallpaperId) ??
+    wallpapers[0];
+  const currentBroken = current
+    ? brokenThumbnailIds.includes(current.id)
+    : false;
+  const currentRevision = current
+    ? thumbnailRevisions[current.id] ?? 0
+    : 0;
   const recent = wallpapers.slice(0, 4);
   const importLabel = selecting
     ? "Choosing…"
@@ -43,6 +64,7 @@ export function HomeView() {
     <PageShell>
       <motion.section
         className={styles.hero}
+        data-motion-active={documentVisible}
         variants={staggerContainer}
         initial="hidden"
         animate="visible"
@@ -61,7 +83,7 @@ export function HomeView() {
                     visible: {
                       y: "0%",
                       transition: {
-                        duration: 0.62,
+                        duration: 0.58,
                         ease: [0.22, 1, 0.36, 1],
                       },
                     },
@@ -74,7 +96,7 @@ export function HomeView() {
           </h1>
 
           <motion.p variants={riseItem}>
-            Import, organize and preview every wallpaper from one focused
+            Import, organize and apply every wallpaper from one focused
             native desktop app.
           </motion.p>
 
@@ -101,28 +123,31 @@ export function HomeView() {
         <motion.div
           className={styles.poster}
           variants={{
-            hidden: { opacity: 0, x: 48, scale: 0.94 },
+            hidden: { opacity: 0, x: 42, scale: 0.95 },
             visible: {
               opacity: 1,
               x: 0,
               scale: 1,
               transition: {
-                duration: 0.68,
-                delay: 0.12,
+                duration: 0.62,
+                delay: 0.1,
                 ease: [0.22, 1, 0.36, 1],
               },
             },
           }}
-          whileHover={{ y: -6, scale: 1.01 }}
-          transition={gentleSpring}
+          whileHover={{ y: -5, scale: 1.008 }}
+          transition={softSpring}
         >
           <div className={styles.posterFloat}>
             <div className={styles.posterBack} />
 
             <div className={styles.wallpaperFrame}>
-              {current ? (
+              {current && !currentBroken ? (
                 <img
-                  src={wallpaperAssetUrl(current.thumbnailPath)}
+                  src={wallpaperAssetUrl(
+                    current.thumbnailPath,
+                    currentRevision,
+                  )}
                   alt=""
                   decoding="async"
                   draggable={false}
@@ -153,9 +178,9 @@ export function HomeView() {
 
       <motion.section
         className={styles.librarySection}
-        initial={{ opacity: 0, y: 24 }}
+        initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.28, duration: 0.58, ease: motionEase }}
+        transition={{ delay: 0.22, duration: 0.48, ease: motionEase }}
       >
         <div className={styles.sectionHeader}>
           <div>
@@ -167,7 +192,7 @@ export function HomeView() {
             type="button"
             whileHover={{ x: 3 }}
             whileTap={{ scale: 0.975 }}
-            transition={gentleSpring}
+            transition={softSpring}
             onClick={() => setActiveView("library")}
           >
             View all
@@ -180,7 +205,7 @@ export function HomeView() {
             wallpapers={recent}
             onPreview={setPreview}
             onFavorite={toggleFavorite}
-            onDelete={remove}
+            onRepair={repairThumbnail}
           />
         ) : (
           <EmptyPanel
@@ -188,6 +213,16 @@ export function HomeView() {
             title="Drop your first wallpaper"
             description="Import several images or drag them anywhere into WallDrop."
             tone="accent"
+            action={
+              <ActionButton
+                variant="primary"
+                icon={<ImagePlus size={15} />}
+                disabled={busy}
+                onClick={() => void pickWallpapers()}
+              >
+                {importLabel}
+              </ActionButton>
+            }
           />
         )}
       </motion.section>

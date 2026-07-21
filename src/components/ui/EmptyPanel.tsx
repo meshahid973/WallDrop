@@ -1,6 +1,7 @@
+import type { ReactNode } from "react";
 import { motion } from "motion/react";
 import type { LucideIcon } from "lucide-react";
-import { gentleSpring } from "../../app/motion";
+import { softSpring } from "../../app/motion";
 import styles from "./EmptyPanel.module.css";
 
 type Tone = "accent" | "warm" | "neutral";
@@ -10,6 +11,7 @@ type Props = {
   title: string;
   description: string;
   tone?: Tone;
+  action?: ReactNode;
 };
 
 export function EmptyPanel({
@@ -17,27 +19,31 @@ export function EmptyPanel({
   title,
   description,
   tone = "neutral",
+  action,
 }: Props) {
   return (
     <motion.div
       className={styles.panel}
       data-tone={tone}
-      initial={{ opacity: 0, y: 18, scale: 0.97 }}
+      initial={{ opacity: 0, y: 14, scale: 0.985 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
-      transition={gentleSpring}
+      transition={softSpring}
     >
       <motion.span
         className={styles.icon}
-        initial={{ y: 8, scale: 0.78 }}
+        initial={{ y: 6, scale: 0.82 }}
         animate={{ y: 0, scale: 1 }}
-        transition={gentleSpring}
+        transition={softSpring}
       >
-        <Icon size={19} strokeWidth={1.7} />
+        <Icon size={20} strokeWidth={1.65} />
       </motion.span>
-      <div>
+
+      <div className={styles.copy}>
         <strong>{title}</strong>
         <p>{description}</p>
       </div>
+
+      {action && <div className={styles.action}>{action}</div>}
     </motion.div>
   );
 }

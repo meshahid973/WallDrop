@@ -1,19 +1,21 @@
 import { useMemo } from "react";
-import { motion } from "motion/react";
-import { Heart } from "lucide-react";
-import { gentleSpring } from "../../app/motion";
+import { ArrowRight, Heart } from "lucide-react";
+import { ActionButton } from "../../components/ui/ActionButton";
 import { EmptyPanel } from "../../components/ui/EmptyPanel";
+import { EmptyState } from "../../components/ui/EmptyState";
 import { PageHeader } from "../../components/ui/PageHeader";
 import { PageShell } from "../../components/ui/PageShell";
 import { WallpaperGrid } from "../../components/wallpaper/WallpaperGrid";
 import { useWallpaperActions } from "../../hooks/useWallpaperActions";
+import { useUiStore } from "../../stores/uiStore";
 import { useWallpaperStore } from "../../stores/wallpaperStore";
-import styles from "./FavoritesView.module.css";
 
 export function FavoritesView() {
   const allWallpapers = useWallpaperStore((state) => state.wallpapers);
   const setPreview = useWallpaperStore((state) => state.setPreview);
-  const { remove, toggleFavorite } = useWallpaperActions();
+  const setActiveView = useUiStore((state) => state.setActiveView);
+  const { repairThumbnail, toggleFavorite } =
+    useWallpaperActions();
 
   const wallpapers = useMemo(
     () => allWallpapers.filter((item) => item.favorite),
@@ -38,22 +40,25 @@ export function FavoritesView() {
           wallpapers={wallpapers}
           onPreview={setPreview}
           onFavorite={toggleFavorite}
-          onDelete={remove}
+          onRepair={repairThumbnail}
         />
       ) : (
-        <motion.section
-          className={styles.empty}
-          initial={{ opacity: 0, y: 18, scale: 0.985 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          transition={gentleSpring}
-        >
+        <EmptyState>
           <EmptyPanel
             icon={Heart}
             title="No favorites yet"
             description="Heart a wallpaper and it will appear here."
             tone="warm"
+            action={
+              <ActionButton
+                icon={<ArrowRight size={14} />}
+                onClick={() => setActiveView("library")}
+              >
+                Browse library
+              </ActionButton>
+            }
           />
-        </motion.section>
+        </EmptyState>
       )}
     </PageShell>
   );

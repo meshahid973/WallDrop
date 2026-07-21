@@ -1,7 +1,7 @@
 import { memo, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Heart } from "lucide-react";
-import { bouncySpring, motionEase } from "../../app/motion";
+import { motionEase, quickSpring } from "../../app/motion";
 import styles from "./FavoriteButton.module.css";
 
 type Props = {
@@ -43,7 +43,7 @@ export const FavoriteButton = memo(function FavoriteButton({
       aria-label={active ? "Remove from favorites" : "Add to favorites"}
       whileHover={{ y: -3, scale: 1.08 }}
       whileTap={{ scale: 0.82 }}
-      transition={bouncySpring}
+      transition={quickSpring}
       onClick={(event) => {
         event.stopPropagation();
         handleToggle();
@@ -64,7 +64,7 @@ export const FavoriteButton = memo(function FavoriteButton({
             transition={
               active
                 ? { duration: 0.48, times: [0, 0.48, 0.76, 1], ease: motionEase }
-                : bouncySpring
+                : quickSpring
             }
           >
             <Heart

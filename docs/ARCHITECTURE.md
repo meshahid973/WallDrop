@@ -66,3 +66,55 @@ The renderer never reads or writes arbitrary files directly.
   several continuously running Motion values.
 - Image decoding and thumbnail creation run on Rust's blocking worker pool,
   keeping the WebView responsive during large imports.
+
+## Wallpaper application
+
+- `src/services/wallpaperApplication.ts` owns current, next and previous
+  wallpaper selection.
+- `src/stores/runtimeStore.ts` persists the current wallpaper and rotation
+  preferences but never persists transient apply progress.
+- `src-tauri/src/desktop.rs` validates managed paths before calling the Windows
+  desktop wallpaper COM API in Fill mode.
+- Applying is serialized in the frontend so repeated card or tray actions do
+  not race each other.
+
+## Tray lifecycle
+
+- `src-tauri/src/tray.rs` owns the native tray icon and native menu state.
+- Tray menu actions emit narrow application events to the renderer.
+- `src/hooks/useTrayIntegration.ts` translates those events into existing
+  import, navigation and rotation actions.
+- Closing the main window hides it; only the tray Quit command ends WallDrop.
+
+## Wallpaper actions
+
+- `WallpaperContextMenu` exclusively owns right-click actions.
+- `RenameWallpaperModal` owns display-name editing.
+- `WallpaperGrid` connects stable store state to memoized cards.
+- Broken thumbnail state is transient; repaired thumbnails use revisioned asset
+  URLs to avoid stale WebView cache entries.
+
+
+## Interaction and motion ownership
+
+- `src/app/motion.ts` is the only source of spring presets. `quickSpring`
+  handles button and menu feedback, `softSpring` handles cards and modals, and
+  `layoutSpring` handles shared highlights and layout indicators.
+- `ApplyIndicator` owns loading dots and applied checks so card and Preview
+  controls do not duplicate animation CSS.
+- `EmptyState` owns the shared full-page empty container; `EmptyPanel` owns the
+  compact message, icon and optional action.
+- `useViewScrollRestoration` preserves each screen's scroll position while
+  synchronized page transitions overlap briefly.
+- `useStickyToolbar` observes the Library sentinel without a per-frame scroll
+  handler.
+- `useDocumentVisibility` pauses the Home poster and ticker while the WebView is
+  hidden.
+- Wallpaper-card entrance staggering runs only for the first grid mounted in a
+  renderer session. Repeated navigation uses immediate card rendering.
+- Card choreography uses one Motion transform on the card and CSS
+  transform/opacity transitions for the image, scrim and action sequence.
+- Preview image changes crossfade inside one persistent modal instead of
+  rebuilding the modal shell.
+- Context-menu positioning, roving keyboard focus and the shared row highlight
+  are owned entirely by `WallpaperContextMenu`.

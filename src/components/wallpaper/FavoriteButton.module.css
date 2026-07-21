@@ -18,8 +18,7 @@
   transition:
     color 260ms var(--ease-out),
     border-color 260ms var(--ease-out),
-    background-color 300ms var(--ease-out),
-    box-shadow 300ms var(--ease-out);
+    background-color 220ms var(--ease-out);
 }
 
 .button[data-compact="true"] {
@@ -36,7 +35,6 @@
   border-color: color-mix(in srgb, var(--favorite) 44%, transparent);
   background: color-mix(in srgb, var(--favorite) 13%, var(--surface-hover));
   color: var(--favorite);
-  box-shadow: 0 12px 32px color-mix(in srgb, var(--favorite) 11%, transparent);
 }
 
 .button:hover {

@@ -13,3 +13,9 @@ export type Wallpaper = {
 };
 
 export type OrientationFilter = "all" | "landscape" | "portrait";
+
+export type WallpaperContextRequest = {
+  wallpaperId: string;
+  x: number;
+  y: number;
+};

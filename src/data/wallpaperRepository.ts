@@ -33,6 +33,7 @@ export type LibraryLoadResult = {
   wallpapers: Wallpaper[];
   recovered: boolean;
   removedBrokenEntries: number;
+  brokenThumbnailIds: string[];
 };
 
 export async function loadLibrary(): Promise<LibraryLoadResult> {
@@ -42,15 +43,22 @@ export async function loadLibrary(): Promise<LibraryLoadResult> {
 
   let wallpapers = sanitized;
   let removedBrokenEntries = 0;
+  let brokenThumbnailIds: string[] = [];
 
   if (!preparation.recovered && sanitized.length) {
     const validation = await validateWallpaperFiles(sanitized);
+    const missingOriginalIds = new Set(validation.missingOriginalIds);
 
-    if (validation.invalidIds.length) {
-      const invalidIds = new Set(validation.invalidIds);
-      wallpapers = sanitized.filter((item) => !invalidIds.has(item.id));
+    if (missingOriginalIds.size) {
+      wallpapers = sanitized.filter(
+        (item) => !missingOriginalIds.has(item.id),
+      );
       removedBrokenEntries = sanitized.length - wallpapers.length;
     }
+
+    brokenThumbnailIds = validation.missingThumbnailIds.filter(
+      (id) => !missingOriginalIds.has(id),
+    );
   }
 
   const storedCount = Array.isArray(stored) ? stored.length : 0;
@@ -67,6 +75,7 @@ export async function loadLibrary(): Promise<LibraryLoadResult> {
     wallpapers,
     recovered: preparation.recovered,
     removedBrokenEntries,
+    brokenThumbnailIds,
   };
 }
 

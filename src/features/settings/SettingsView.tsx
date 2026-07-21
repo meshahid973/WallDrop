@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 import { motion } from "motion/react";
-import { Check } from "lucide-react";
+import { Check, Pause, Play } from "lucide-react";
 import {
   bouncySpring,
   riseItem,
@@ -8,6 +8,11 @@ import {
 } from "../../app/motion";
 import { PageHeader } from "../../components/ui/PageHeader";
 import { PageShell } from "../../components/ui/PageShell";
+import {
+  rotationIntervals,
+  type RotationIntervalMinutes,
+  useRuntimeStore,
+} from "../../stores/runtimeStore";
 import {
   type ThemeId,
   useSettingsStore,
@@ -23,9 +28,11 @@ type ThemeStyle = CSSProperties & {
 
 function Toggle({
   checked,
+  label,
   onChange,
 }: {
   checked: boolean;
+  label: string;
   onChange: (value: boolean) => void;
 }) {
   return (
@@ -34,6 +41,7 @@ function Toggle({
       data-checked={checked}
       type="button"
       role="switch"
+      aria-label={label}
       aria-checked={checked}
       whileHover={{ scale: 1.06 }}
       whileTap={{ scale: 0.9 }}
@@ -55,12 +63,30 @@ export function SettingsView() {
     (state) => state.setConfirmDelete,
   );
   const setTheme = useSettingsStore((state) => state.setTheme);
+  const rotationEnabled = useRuntimeStore(
+    (state) => state.rotationEnabled,
+  );
+  const rotationPaused = useRuntimeStore(
+    (state) => state.rotationPaused,
+  );
+  const rotationIntervalMinutes = useRuntimeStore(
+    (state) => state.rotationIntervalMinutes,
+  );
+  const setRotationEnabled = useRuntimeStore(
+    (state) => state.setRotationEnabled,
+  );
+  const setRotationPaused = useRuntimeStore(
+    (state) => state.setRotationPaused,
+  );
+  const setRotationIntervalMinutes = useRuntimeStore(
+    (state) => state.setRotationIntervalMinutes,
+  );
 
   return (
     <PageShell narrow>
       <PageHeader
         title="Settings"
-        description="Appearance and library behavior."
+        description="Appearance, rotation and library behavior."
       />
 
       <motion.section
@@ -117,6 +143,63 @@ export function SettingsView() {
           </div>
         </motion.div>
 
+        <motion.div className={styles.rotationRow} variants={riseItem}>
+          <div className={styles.rotationHeading}>
+            <div>
+              <strong>Automatic rotation</strong>
+              <span>Cycle through your local library while WallDrop runs.</span>
+            </div>
+            <Toggle
+              checked={rotationEnabled}
+              label="Automatic wallpaper rotation"
+              onChange={setRotationEnabled}
+            />
+          </div>
+
+          {rotationEnabled && (
+            <motion.div
+              className={styles.rotationControls}
+              initial={{ opacity: 0, y: -8, scale: 0.98 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              transition={bouncySpring}
+            >
+              <div className={styles.intervals}>
+                {rotationIntervals.map((minutes) => (
+                  <motion.button
+                    key={minutes}
+                    type="button"
+                    data-selected={rotationIntervalMinutes === minutes}
+                    aria-pressed={rotationIntervalMinutes === minutes}
+                    whileHover={{ y: -2, scale: 1.035 }}
+                    whileTap={{ scale: 0.9 }}
+                    transition={bouncySpring}
+                    onClick={() =>
+                      setRotationIntervalMinutes(
+                        minutes as RotationIntervalMinutes,
+                      )
+                    }
+                  >
+                    {minutes < 60 ? `${minutes}m` : `${minutes / 60}h`}
+                  </motion.button>
+                ))}
+              </div>
+
+              <motion.button
+                className={styles.pauseButton}
+                type="button"
+                data-paused={rotationPaused}
+                whileHover={{ y: -2, scale: 1.025 }}
+                whileTap={{ scale: 0.92 }}
+                transition={bouncySpring}
+                onClick={() => setRotationPaused(!rotationPaused)}
+              >
+                {rotationPaused ? <Play size={14} /> : <Pause size={14} />}
+                {rotationPaused ? "Resume" : "Pause"}
+              </motion.button>
+            </motion.div>
+          )}
+        </motion.div>
+
         <motion.div className={styles.row} variants={riseItem}>
           <div>
             <strong>Confirm before deleting</strong>
@@ -125,6 +208,7 @@ export function SettingsView() {
 
           <Toggle
             checked={confirmDelete}
+            label="Confirm before deleting wallpapers"
             onChange={setConfirmDelete}
           />
         </motion.div>

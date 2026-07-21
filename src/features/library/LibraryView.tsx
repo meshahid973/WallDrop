@@ -1,17 +1,27 @@
-import { useDeferredValue, useMemo, useState } from "react";
+import {
+  useDeferredValue,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { ImagePlus, Images, Search, X } from "lucide-react";
 import {
-  bouncySpring,
-  gentleSpring,
+  layoutSpring,
+  quickSpring,
+  softSpring,
 } from "../../app/motion";
 import { ActionButton } from "../../components/ui/ActionButton";
 import { EmptyPanel } from "../../components/ui/EmptyPanel";
+import { EmptyState } from "../../components/ui/EmptyState";
 import { PageHeader } from "../../components/ui/PageHeader";
 import { PageShell } from "../../components/ui/PageShell";
 import { WallpaperGrid } from "../../components/wallpaper/WallpaperGrid";
+import { useStickyToolbar } from "../../hooks/useStickyToolbar";
 import { useWallpaperActions } from "../../hooks/useWallpaperActions";
 import { useWallpaperImport } from "../../hooks/useWallpaperImport";
+import { useUiStore } from "../../stores/uiStore";
 import { useWallpaperStore } from "../../stores/wallpaperStore";
 import type { OrientationFilter } from "../../types/wallpaper";
 import styles from "./LibraryView.module.css";
@@ -21,16 +31,33 @@ const filters: OrientationFilter[] = ["all", "landscape", "portrait"];
 export function LibraryView() {
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<OrientationFilter>("all");
+  const searchInput = useRef<HTMLInputElement | null>(null);
   const deferredQuery = useDeferredValue(query);
+  const { sentinelRef, stuck } = useStickyToolbar();
   const wallpapers = useWallpaperStore((state) => state.wallpapers);
   const setPreview = useWallpaperStore((state) => state.setPreview);
-  const { remove, toggleFavorite } = useWallpaperActions();
+  const searchFocusRequest = useUiStore(
+    (state) => state.searchFocusRequest,
+  );
+  const { repairThumbnail, toggleFavorite } =
+    useWallpaperActions();
   const {
     busy,
     importing,
     selecting,
     pickWallpapers,
   } = useWallpaperImport();
+
+  useEffect(() => {
+    if (!searchFocusRequest) return;
+
+    const frame = window.requestAnimationFrame(() => {
+      searchInput.current?.focus();
+      searchInput.current?.select();
+    });
+
+    return () => window.cancelAnimationFrame(frame);
+  }, [searchFocusRequest]);
 
   const visible = useMemo(() => {
     const normalizedQuery = deferredQuery.trim().toLocaleLowerCase();
@@ -53,6 +80,13 @@ export function LibraryView() {
     : importing
       ? "Importing…"
       : "Import";
+  const hasFilters = Boolean(query.trim()) || filter !== "all";
+
+  function clearFilters() {
+    setQuery("");
+    setFilter("all");
+    searchInput.current?.focus();
+  }
 
   return (
     <PageShell>
@@ -74,15 +108,23 @@ export function LibraryView() {
         }
       />
 
+      <span
+        ref={sentinelRef}
+        className={styles.toolbarSentinel}
+        aria-hidden="true"
+      />
+
       <motion.div
         className={styles.toolbar}
-        initial={{ opacity: 0, y: 18, scale: 0.98 }}
-        animate={{ opacity: 1, y: 0, scale: 1 }}
-        transition={gentleSpring}
+        data-stuck={stuck}
+        initial={{ opacity: 0, y: 14 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={softSpring}
       >
         <label className={styles.search}>
           <Search size={16} />
           <input
+            ref={searchInput}
             value={query}
             placeholder="Search wallpapers"
             aria-label="Search wallpapers"
@@ -93,16 +135,32 @@ export function LibraryView() {
           />
 
           <AnimatePresence>
+            {searchFocusRequest > 0 && (
+              <motion.span
+                key={searchFocusRequest}
+                className={styles.focusPulse}
+                initial={{ opacity: 0, scale: 0.985 }}
+                animate={{
+                  opacity: [0, 0.75, 0],
+                  scale: [0.985, 1.012, 1.02],
+                }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.48 }}
+              />
+            )}
+          </AnimatePresence>
+
+          <AnimatePresence>
             {query && (
               <motion.button
                 type="button"
                 aria-label="Clear search"
-                initial={{ opacity: 0, scale: 0.65 }}
+                initial={{ opacity: 0, scale: 0.62 }}
                 animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.65 }}
-                whileHover={{ scale: 1.12 }}
-                whileTap={{ scale: 0.82 }}
-                transition={bouncySpring}
+                exit={{ opacity: 0, scale: 0.62 }}
+                whileHover={{ scale: 1.1 }}
+                whileTap={{ scale: 0.84 }}
+                transition={quickSpring}
                 onClick={() => setQuery("")}
               >
                 <X size={13} />
@@ -117,16 +175,16 @@ export function LibraryView() {
               key={value}
               type="button"
               data-selected={filter === value}
-              whileHover={{ y: -2, scale: 1.035 }}
-              whileTap={{ scale: 0.9 }}
-              transition={bouncySpring}
+              whileHover={{ y: -1, scale: 1.025 }}
+              whileTap={{ scale: 0.92 }}
+              transition={quickSpring}
               onClick={() => setFilter(value)}
             >
               {filter === value && (
                 <motion.span
                   className={styles.filterHighlight}
                   layoutId="library-filter"
-                  transition={bouncySpring}
+                  transition={layoutSpring}
                 />
               )}
               <span className={styles.filterLabel}>{value}</span>
@@ -140,15 +198,10 @@ export function LibraryView() {
           wallpapers={visible}
           onPreview={setPreview}
           onFavorite={toggleFavorite}
-          onDelete={remove}
+          onRepair={repairThumbnail}
         />
       ) : (
-        <motion.section
-          className={styles.empty}
-          initial={{ opacity: 0, y: 20, scale: 0.98 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          transition={gentleSpring}
-        >
+        <EmptyState>
           <EmptyPanel
             icon={Images}
             title={
@@ -158,12 +211,28 @@ export function LibraryView() {
             }
             description={
               wallpapers.length
-                ? "Try another search or orientation."
+                ? "Clear the search or orientation filter to see the full library."
                 : "Import images or drop them anywhere into the window."
             }
             tone="accent"
+            action={
+              wallpapers.length && hasFilters ? (
+                <ActionButton onClick={clearFilters}>
+                  Clear filters
+                </ActionButton>
+              ) : (
+                <ActionButton
+                  variant="primary"
+                  icon={<ImagePlus size={15} />}
+                  disabled={busy}
+                  onClick={() => void pickWallpapers()}
+                >
+                  {importLabel}
+                </ActionButton>
+              )
+            }
           />
-        </motion.section>
+        </EmptyState>
       )}
     </PageShell>
   );

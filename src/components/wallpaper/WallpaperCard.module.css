@@ -13,22 +13,46 @@
   cursor: pointer;
   transform-origin: center bottom;
   transition:
-    border-color 220ms var(--ease-out),
-    background-color 220ms var(--ease-out),
-    box-shadow 260ms var(--ease-out);
+    border-color 190ms var(--ease-out),
+    background-color 190ms var(--ease-out);
+}
+
+.card::after {
+  position: absolute;
+  inset: 2px;
+  z-index: 4;
+  border: 2px solid var(--accent);
+  border-radius: 14px;
+  content: "";
+  opacity: 0;
+  pointer-events: none;
+  transform: scale(0.985);
+}
+
+.card[data-applied="true"]::after {
+  animation: applied-ring 720ms var(--ease-out);
 }
 
 .card:hover,
 .card:focus-visible {
-  border-color: color-mix(in srgb, var(--accent) 32%, transparent);
-  background: rgb(12 12 12 / 95%);
-  box-shadow: 0 22px 48px rgb(0 0 0 / 40%);
+  border-color: color-mix(in srgb, var(--accent) 34%, transparent);
+  background: rgb(12 12 12 / 96%);
+}
+
+.card[data-current="true"] {
+  border-color: color-mix(in srgb, var(--accent) 62%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 19%, transparent);
+}
+
+.card[data-current="true"]:hover,
+.card[data-current="true"]:focus-visible {
+  border-color: var(--accent);
 }
 
 .card:focus-visible {
   box-shadow:
     0 0 0 2px color-mix(in srgb, var(--accent) 42%, transparent),
-    0 22px 48px rgb(0 0 0 / 40%);
+    inset 0 0 0 1px color-mix(in srgb, var(--accent) 18%, transparent);
 }
 
 .media {
@@ -44,42 +68,77 @@
   height: 100%;
   object-fit: cover;
   transform: scale(1.001);
-  transition: transform 420ms var(--ease-out);
+  transition:
+    transform 280ms var(--ease-out),
+    opacity 160ms ease;
 }
 
 .card:hover .media img,
 .card:focus-within .media img {
-  transform: scale(1.055);
+  transform: scale(1.04);
+}
+
+.scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    rgb(0 0 0 / 58%),
+    transparent 48%,
+    rgb(0 0 0 / 8%)
+  );
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 140ms ease;
+}
+
+.card:hover .scrim,
+.card:focus-within .scrim {
+  opacity: 1;
 }
 
 .actions {
   position: absolute;
-  inset: 0;
+  inset: 10px 10px auto;
+  z-index: 2;
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: flex-end;
   gap: 7px;
-  padding: 10px;
-  background: linear-gradient(to bottom, rgb(0 0 0 / 52%), transparent 50%);
-  opacity: 0;
   pointer-events: none;
-  transform: translateY(-7px);
-  transition:
-    opacity 190ms var(--ease-out),
-    transform 240ms var(--ease-out);
 }
 
-.card:hover .actions,
-.card:focus-within .actions {
-  opacity: 1;
-  transform: translateY(0);
-}
-
-.actions > * {
+.actionSlot {
+  display: inline-grid;
+  opacity: 0;
   pointer-events: auto;
+  transform: translateY(-7px) scale(0.92);
+  transition:
+    opacity 150ms var(--ease-out),
+    transform 190ms var(--ease-out);
 }
 
-.deleteButton {
+.actionSlot[data-order="apply"] {
+  margin-right: auto;
+  transition-delay: 0ms;
+}
+
+.actionSlot[data-order="favorite"] {
+  transition-delay: 40ms;
+}
+
+.actionSlot[data-order="menu"] {
+  transition-delay: 80ms;
+}
+
+.card:hover .actionSlot,
+.card:focus-within .actionSlot {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.applyButton,
+.menuButton {
   display: grid;
   width: 33px;
   height: 33px;
@@ -87,29 +146,120 @@
   place-items: center;
   border: 1px solid rgb(255 255 255 / 15%);
   border-radius: 10px;
-  background: rgb(7 7 7 / 90%);
+  background: rgb(7 7 7 / 91%);
   color: #e6e3dc;
   cursor: pointer;
-  transform: translateY(-3px) scale(0.92);
   transition:
-    color 180ms ease,
-    transform 220ms var(--ease-out),
-    background-color 180ms ease;
+    color 150ms ease,
+    transform 160ms var(--ease-out),
+    background-color 150ms ease,
+    border-color 150ms ease;
 }
 
-.card:hover .deleteButton,
-.card:focus-within .deleteButton {
-  transform: translateY(0) scale(1);
+.applyButton {
+  color: var(--accent);
 }
 
-.deleteButton:hover {
-  color: var(--danger);
-  background: #17100f;
-  transform: translateY(-2px) scale(1.06);
+.applyButton:hover {
+  border-color: color-mix(in srgb, var(--accent) 38%, transparent);
+  background: color-mix(in srgb, var(--accent) 11%, #070707);
+  transform: translateY(-2px) scale(1.05);
 }
 
-.deleteButton:active {
-  transform: scale(0.88);
+.menuButton:hover {
+  border-color: rgb(255 255 255 / 22%);
+  background: #151515;
+  color: var(--text);
+  transform: translateY(-2px) scale(1.05);
+}
+
+.applyButton:active,
+.menuButton:active {
+  transform: translateY(1px) scale(0.86);
+}
+
+.applyButton:disabled {
+  cursor: default;
+  opacity: 0.78;
+}
+
+.activeBadge {
+  position: absolute;
+  bottom: 10px;
+  left: 10px;
+  z-index: 2;
+  padding: 5px 7px;
+  border: 1px solid color-mix(in srgb, var(--accent) 42%, transparent);
+  border-radius: 7px;
+  background: rgb(7 7 7 / 80%);
+  color: var(--accent);
+  font-size: 7px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  opacity: 0;
+  transform: translateY(4px);
+  transition:
+    opacity 150ms ease 80ms,
+    transform 190ms var(--ease-out) 80ms;
+}
+
+.card:hover .activeBadge,
+.card:focus-within .activeBadge {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.broken {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: linear-gradient(145deg, #101010, #070707);
+  color: var(--text-muted);
+}
+
+.brokenIcon {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  margin-bottom: 3px;
+  place-items: center;
+  border: 1px solid var(--border-strong);
+  border-radius: 11px;
+  background: #0d0d0d;
+}
+
+.broken strong {
+  color: var(--text-secondary);
+  font-size: 9px;
+  font-weight: 680;
+}
+
+.broken > span:not(.brokenIcon) {
+  font-size: 8px;
+}
+
+.broken button {
+  display: inline-flex;
+  height: 30px;
+  align-items: center;
+  gap: 6px;
+  margin-top: 3px;
+  padding: 0 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: 9px;
+  background: var(--surface-hover);
+  color: var(--text-secondary);
+  font-size: 8px;
+  cursor: pointer;
+}
+
+.broken button:hover {
+  border-color: color-mix(in srgb, var(--accent) 30%, transparent);
+  color: var(--accent);
 }
 
 .meta {
@@ -136,13 +286,35 @@
   font-size: 8px;
 }
 
+@keyframes applied-ring {
+  0% {
+    opacity: 0;
+    transform: scale(0.985);
+  }
+
+  34% {
+    opacity: 0.9;
+    transform: scale(1);
+  }
+
+  100% {
+    opacity: 0;
+    transform: scale(1.015);
+  }
+}
+
 @media (hover: none) {
-  .actions {
+  .scrim {
+    opacity: 1;
+  }
+
+  .actionSlot {
     opacity: 1;
     transform: none;
   }
 
-  .deleteButton {
+  .activeBadge {
+    opacity: 1;
     transform: none;
   }
 }

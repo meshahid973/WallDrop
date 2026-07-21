@@ -291,6 +291,12 @@
   cursor: pointer;
 }
 
+
+.hero[data-motion-active="false"] .posterFloat,
+.hero[data-motion-active="false"] .tickerTrack {
+  animation-play-state: paused;
+}
+
 @media (max-width: 1040px) {
   .hero {
     grid-template-columns: 1fr 0.85fr;

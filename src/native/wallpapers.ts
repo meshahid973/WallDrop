@@ -12,7 +12,8 @@ export type LibraryPreparation = {
 };
 
 export type LibraryValidation = {
-  invalidIds: string[];
+  missingOriginalIds: string[];
+  missingThumbnailIds: string[];
 };
 
 type WallpaperFileReference = Pick<
@@ -51,6 +52,43 @@ export async function deleteWallpaperFiles(
   });
 }
 
-export function wallpaperAssetUrl(path: string): string {
-  return convertFileSrc(path);
+export async function repairWallpaperThumbnail(
+  wallpaper: Wallpaper,
+): Promise<void> {
+  await invoke("repair_wallpaper_thumbnail", {
+    filePath: wallpaper.filePath,
+    thumbnailPath: wallpaper.thumbnailPath,
+  });
+}
+
+export async function applyWallpaperFile(
+  filePath: string,
+): Promise<void> {
+  await invoke("apply_wallpaper", { filePath });
+}
+
+export async function copyText(text: string): Promise<void> {
+  await invoke("copy_text", { text });
+}
+
+export async function revealManagedFile(
+  filePath: string,
+): Promise<void> {
+  await invoke("reveal_managed_file", { filePath });
+}
+
+export async function syncTrayState(options: {
+  canNavigate: boolean;
+  rotationEnabled: boolean;
+  rotationPaused: boolean;
+}): Promise<void> {
+  await invoke("sync_tray_state", options);
+}
+
+export function wallpaperAssetUrl(
+  path: string,
+  revision = 0,
+): string {
+  const url = convertFileSrc(path);
+  return revision ? `${url}?v=${revision}` : url;
 }

@@ -1,16 +1,28 @@
-import { lazy, Suspense, useEffect } from "react";
+import {
+  lazy,
+  Suspense,
+  type ReactNode,
+  useEffect,
+} from "react";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import { AlertTriangle, CheckCircle2, Info } from "lucide-react";
 import { Sidebar } from "../components/layout/Sidebar";
 import { TitleBar } from "../components/layout/TitleBar";
 import { HoverBackdrop } from "../components/wallpaper/HoverBackdrop";
+import { RenameWallpaperModal } from "../components/wallpaper/RenameWallpaperModal";
+import { WallpaperContextMenu } from "../components/wallpaper/WallpaperContextMenu";
 import { ImportController } from "../features/import/ImportController";
 import { useAppShortcuts } from "../hooks/useAppShortcuts";
+import { useTrayIntegration } from "../hooks/useTrayIntegration";
+import { useViewScrollRestoration } from "../hooks/useViewScrollRestoration";
 import { useWallpaperActions } from "../hooks/useWallpaperActions";
+import { useWallpaperRotation } from "../hooks/useWallpaperRotation";
+import { applyWallpaperById } from "../services/wallpaperApplication";
 import { useSettingsStore } from "../stores/settingsStore";
 import { useUiStore } from "../stores/uiStore";
 import { useWallpaperStore } from "../stores/wallpaperStore";
-import { bouncySpring, pageVariants } from "./motion";
+import type { ViewId } from "../types/navigation";
+import { pageVariants, quickSpring, softSpring } from "./motion";
 import { StartupScreen } from "./StartupScreen";
 import { ViewFallback } from "./ViewFallback";
 import { viewRegistry } from "./viewRegistry";
@@ -23,6 +35,30 @@ const WallpaperPreviewModal = lazy(async () => {
 
   return { default: module.WallpaperPreviewModal };
 });
+
+type ViewStageProps = {
+  viewId: ViewId;
+  children: ReactNode;
+};
+
+function ViewStage({ viewId, children }: ViewStageProps) {
+  const { ref, onScroll } = useViewScrollRestoration(viewId);
+
+  return (
+    <motion.div
+      ref={ref}
+      className={styles.stage}
+      data-scroll-stage
+      variants={pageVariants}
+      initial="hidden"
+      animate="visible"
+      exit="exit"
+      onScroll={onScroll}
+    >
+      {children}
+    </motion.div>
+  );
+}
 
 export default function App() {
   const activeView = useUiStore((state) => state.activeView);
@@ -44,9 +80,12 @@ export default function App() {
   const setHoveredWallpaper = useWallpaperStore(
     (state) => state.setHoveredWallpaper,
   );
-  const { remove, toggleFavorite } = useWallpaperActions();
+  const { remove, repairThumbnail, toggleFavorite } =
+    useWallpaperActions();
 
   useAppShortcuts();
+  useTrayIntegration();
+  useWallpaperRotation();
 
   const ActiveView = viewRegistry[activeView];
 
@@ -67,6 +106,13 @@ export default function App() {
             `${result.removedBrokenEntries} unavailable wallpaper ${
               result.removedBrokenEntries === 1 ? "entry was" : "entries were"
             } removed.`,
+            "error",
+          );
+        } else if (result.brokenThumbnailIds.length) {
+          showNotice(
+            `${result.brokenThumbnailIds.length} thumbnail ${
+              result.brokenThumbnailIds.length === 1 ? "needs" : "need"
+            } repair.`,
             "error",
           );
         }
@@ -99,7 +145,7 @@ export default function App() {
     );
 
   return (
-    <MotionConfig reducedMotion="never" transition={bouncySpring}>
+    <MotionConfig reducedMotion="never" transition={quickSpring}>
       <div className={styles.shell} data-theme={theme}>
         <TitleBar />
 
@@ -110,19 +156,12 @@ export default function App() {
             {libraryStatus === "ready" && <HoverBackdrop />}
 
             {libraryStatus === "ready" ? (
-              <AnimatePresence mode="wait" initial={false}>
-                <motion.div
-                  key={activeView}
-                  className={styles.stage}
-                  variants={pageVariants}
-                  initial="hidden"
-                  animate="visible"
-                  exit="exit"
-                >
+              <AnimatePresence initial={false} mode="sync">
+                <ViewStage key={activeView} viewId={activeView}>
                   <Suspense fallback={<ViewFallback />}>
                     <ActiveView />
                   </Suspense>
-                </motion.div>
+                </ViewStage>
               </AnimatePresence>
             ) : (
               <StartupScreen
@@ -140,11 +179,16 @@ export default function App() {
             <WallpaperPreviewModal
               wallpaper={preview}
               onClose={() => setPreview(null)}
+              onApply={() => void applyWallpaperById(preview.id)}
               onFavorite={() => void toggleFavorite(preview.id)}
               onDelete={() => void remove(preview.id)}
+              onRepair={() => void repairThumbnail(preview.id)}
             />
           </Suspense>
         )}
+
+        <WallpaperContextMenu />
+        <RenameWallpaperModal />
 
         <AnimatePresence>
           {notice && (
@@ -153,10 +197,10 @@ export default function App() {
               className={styles.notice}
               data-tone={notice.tone}
               role="status"
-              initial={{ opacity: 0, y: 24, scale: 0.9 }}
+              initial={{ opacity: 0, y: 22, scale: 0.92 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: 12, scale: 0.96 }}
-              transition={bouncySpring}
+              exit={{ opacity: 0, y: 10, scale: 0.97 }}
+              transition={softSpring}
             >
               {noticeIcon}
               <span>{notice.message}</span>
