@@ -1,7 +1,10 @@
-import { Heart, Trash2 } from "lucide-react";
-import { ModalShell } from "../ui/ModalShell";
+import { motion } from "motion/react";
+import { Trash2 } from "lucide-react";
+import { motionEase, riseItem, staggerContainer } from "../../app/motion";
 import { wallpaperAssetUrl } from "../../native/wallpapers";
 import type { Wallpaper } from "../../types/wallpaper";
+import { ModalShell } from "../ui/ModalShell";
+import { FavoriteButton } from "./FavoriteButton";
 import styles from "./WallpaperPreviewModal.module.css";
 
 type Props = {
@@ -12,33 +15,65 @@ type Props = {
 };
 
 function formatBytes(bytes: number) {
-  if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+  if (bytes < 1024 * 1024) {
+    return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+  }
+
   return `${(bytes / 1024 / 1024).toFixed(1)} MB`;
 }
 
-export function WallpaperPreviewModal({ wallpaper, onClose, onFavorite, onDelete }: Props) {
+export function WallpaperPreviewModal({
+  wallpaper,
+  onClose,
+  onFavorite,
+  onDelete,
+}: Props) {
   return (
     <ModalShell label={`Preview ${wallpaper.name}`} onClose={onClose} wide>
-      <div className={styles.layout}>
-        <div className={styles.preview}>
-          <img src={wallpaperAssetUrl(wallpaper.filePath)} alt={wallpaper.name} />
-        </div>
-        <aside className={styles.details}>
+      <motion.div
+        className={styles.layout}
+        variants={staggerContainer}
+        initial="hidden"
+        animate="visible"
+      >
+        <motion.div className={styles.preview} variants={riseItem}>
+          <motion.img
+            src={wallpaperAssetUrl(wallpaper.filePath)}
+            alt={wallpaper.name}
+            initial={{ opacity: 0, scale: 0.975 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.62, ease: motionEase }}
+          />
+        </motion.div>
+
+        <motion.aside className={styles.details} variants={riseItem}>
           <span>Wallpaper</span>
           <h2>{wallpaper.name}</h2>
-          <p>{wallpaper.width} × {wallpaper.height} · {wallpaper.format} · {formatBytes(wallpaper.fileSize)}</p>
+          <p>
+            {wallpaper.width} × {wallpaper.height} · {wallpaper.format} ·{" "}
+            {formatBytes(wallpaper.fileSize)}
+          </p>
+
           <div className={styles.actions}>
-            <button type="button" onClick={onFavorite}>
-              <Heart size={16} fill={wallpaper.favorite ? "currentColor" : "none"} />
-              {wallpaper.favorite ? "Favorited" : "Favorite"}
-            </button>
-            <button className={styles.delete} type="button" onClick={onDelete}>
+            <FavoriteButton
+              active={wallpaper.favorite}
+              label="Favorite"
+              onToggle={onFavorite}
+            />
+
+            <motion.button
+              className={styles.delete}
+              type="button"
+              whileHover={{ y: -2 }}
+              whileTap={{ scale: 0.97 }}
+              onClick={onDelete}
+            >
               <Trash2 size={16} />
               Delete
-            </button>
+            </motion.button>
           </div>
-        </aside>
-      </div>
+        </motion.aside>
+      </motion.div>
     </ModalShell>
   );
 }

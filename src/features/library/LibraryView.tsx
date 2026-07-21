@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { motion } from "motion/react";
+import { ImagePlus, Images, Search, Shuffle } from "lucide-react";
 import { motionEase } from "../../app/motion";
-import { ImagePlus, Images, Search } from "lucide-react";
 import { ActionButton } from "../../components/ui/ActionButton";
 import { EmptyPanel } from "../../components/ui/EmptyPanel";
 import { PageHeader } from "../../components/ui/PageHeader";
@@ -20,7 +20,7 @@ export function LibraryView() {
   const [filter, setFilter] = useState<OrientationFilter>("all");
   const wallpapers = useWallpaperStore((state) => state.wallpapers);
   const setPreview = useWallpaperStore((state) => state.setPreview);
-  const { remove, toggleFavorite } = useWallpaperActions();
+  const { previewRandom, remove, toggleFavorite } = useWallpaperActions();
   const { importing, pickWallpapers } = useWallpaperImport();
 
   const visible = useMemo(() => {
@@ -48,21 +48,32 @@ export function LibraryView() {
           wallpapers.length === 1 ? "" : "s"
         }, stored locally.`}
         action={
-          <ActionButton
-            variant="primary"
-            icon={<ImagePlus size={16} />}
-            onClick={() => void pickWallpapers()}
-          >
-            {importing ? "Importing…" : "Import"}
-          </ActionButton>
+          <div className={styles.headerActions}>
+            {wallpapers.length > 0 && (
+              <ActionButton
+                icon={<Shuffle size={15} />}
+                onClick={() => previewRandom(visible.length ? visible : wallpapers)}
+              >
+                Surprise me
+              </ActionButton>
+            )}
+
+            <ActionButton
+              variant="primary"
+              icon={<ImagePlus size={16} />}
+              onClick={() => void pickWallpapers()}
+            >
+              {importing ? "Importing…" : "Import"}
+            </ActionButton>
+          </div>
         }
       />
 
       <motion.div
         className={styles.toolbar}
-        initial={{ opacity: 0, y: 14 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.12, duration: 0.52, ease: motionEase }}
+        initial={{ opacity: 0, y: 16, filter: "blur(5px)" }}
+        animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+        transition={{ delay: 0.12, duration: 0.54, ease: motionEase }}
       >
         <label className={styles.search}>
           <Search size={16} />
@@ -86,7 +97,12 @@ export function LibraryView() {
                 <motion.span
                   className={styles.filterHighlight}
                   layoutId="library-filter"
-                  transition={{ duration: 0.38, ease: motionEase }}
+                  transition={{
+                    type: "spring",
+                    stiffness: 250,
+                    damping: 27,
+                    mass: 0.82,
+                  }}
                 />
               )}
               <span className={styles.filterLabel}>{value}</span>
@@ -105,9 +121,9 @@ export function LibraryView() {
       ) : (
         <motion.section
           className={styles.empty}
-          initial={{ opacity: 0, y: 18 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.16, duration: 0.52, ease: motionEase }}
+          initial={{ opacity: 0, y: 20, filter: "blur(6px)" }}
+          animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+          transition={{ delay: 0.16, duration: 0.56, ease: motionEase }}
         >
           <EmptyPanel
             icon={Images}

@@ -1,8 +1,9 @@
-import { Heart, Maximize2, Trash2 } from "lucide-react";
+import { Maximize2, Trash2 } from "lucide-react";
 import { motion } from "motion/react";
 import { gentleSpring, motionEase } from "../../app/motion";
 import { wallpaperAssetUrl } from "../../native/wallpapers";
 import type { Wallpaper } from "../../types/wallpaper";
+import { FavoriteButton } from "./FavoriteButton";
 import styles from "./WallpaperCard.module.css";
 
 type Props = {
@@ -26,9 +27,9 @@ export function WallpaperCard({
       layout
       initial={{
         opacity: 0,
-        y: 28,
-        scale: 0.96,
-        filter: "blur(7px)",
+        y: 30,
+        scale: 0.955,
+        filter: "blur(8px)",
       }}
       animate={{
         opacity: 1,
@@ -38,17 +39,17 @@ export function WallpaperCard({
       }}
       exit={{
         opacity: 0,
-        y: 18,
-        scale: 0.97,
-        filter: "blur(5px)",
+        y: 20,
+        scale: 0.965,
+        filter: "blur(6px)",
       }}
       transition={{
-        delay: Math.min(index * 0.07, 0.35),
-        duration: 0.54,
+        delay: Math.min(index * 0.075, 0.36),
+        duration: 0.58,
         ease: motionEase,
         layout: gentleSpring,
       }}
-      whileHover={{ y: -7, scale: 1.012 }}
+      whileHover={{ y: -8, scale: 1.012 }}
       whileTap={{ scale: 0.988 }}
       onClick={onPreview}
     >
@@ -60,10 +61,10 @@ export function WallpaperCard({
           variants={{
             hover: {
               scale: 1.055,
-              y: -2,
+              y: -3,
             },
           }}
-          transition={{ duration: 0.58, ease: motionEase }}
+          transition={{ duration: 0.62, ease: motionEase }}
         />
 
         <motion.div
@@ -71,32 +72,18 @@ export function WallpaperCard({
           variants={{
             hover: {
               opacity: 1,
-              transition: { duration: 0.3, ease: motionEase },
+              transition: { duration: 0.34, ease: motionEase },
             },
           }}
         >
-          <motion.button
-            type="button"
-            aria-label={
-              wallpaper.favorite
-                ? "Remove from favorites"
-                : "Add to favorites"
-            }
-            whileHover={{ y: -2, scale: 1.04 }}
-            whileTap={{ scale: 0.92 }}
-            transition={gentleSpring}
-            onClick={(event) => {
-              event.stopPropagation();
-              onFavorite();
-            }}
-          >
-            <Heart
-              size={16}
-              fill={wallpaper.favorite ? "currentColor" : "none"}
-            />
-          </motion.button>
+          <FavoriteButton
+            compact
+            active={wallpaper.favorite}
+            onToggle={onFavorite}
+          />
 
           <motion.button
+            className={styles.deleteButton}
             type="button"
             aria-label="Delete wallpaper"
             whileHover={{ y: -2, scale: 1.04 }}
@@ -116,7 +103,7 @@ export function WallpaperCard({
               hover: {
                 x: 0,
                 opacity: 1,
-                transition: { duration: 0.32, ease: motionEase },
+                transition: { duration: 0.34, ease: motionEase },
               },
             }}
           >
@@ -139,7 +126,7 @@ export function WallpaperCard({
         className={styles.accentLine}
         initial={{ scaleX: 0 }}
         whileHover={{ scaleX: 1 }}
-        transition={{ duration: 0.38, ease: motionEase }}
+        transition={{ duration: 0.42, ease: motionEase }}
       />
     </motion.article>
   );

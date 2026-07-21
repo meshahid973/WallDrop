@@ -4,6 +4,9 @@
   overflow: hidden;
   border: 1px solid var(--border);
   background: var(--black);
+  transition:
+    border-color 360ms var(--ease-out),
+    color 360ms var(--ease-out);
 }
 
 .body {
@@ -15,7 +18,10 @@
   min-width: 0;
   flex: 1;
   overflow: hidden;
-  background: var(--black);
+  background:
+    radial-gradient(circle at 72% 4%, var(--surface-tint), transparent 22%),
+    var(--black);
+  transition: background-color 420ms var(--ease-out);
 }
 
 .stage {
