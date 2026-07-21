@@ -1,4 +1,6 @@
 import type { ReactNode } from "react";
+import { motion } from "motion/react";
+import { riseItem, staggerContainer } from "../../app/motion";
 import styles from "./PageHeader.module.css";
 
 type Props = {
@@ -15,13 +17,21 @@ export function PageHeader({
   action,
 }: Props) {
   return (
-    <header className={styles.header}>
+    <motion.header
+      className={styles.header}
+      variants={staggerContainer}
+      initial="hidden"
+      animate="visible"
+    >
       <div>
-        {kicker && <span>{kicker}</span>}
-        <h1>{title}</h1>
-        <p>{description}</p>
+        {kicker && (
+          <motion.span variants={riseItem}>{kicker}</motion.span>
+        )}
+        <motion.h1 variants={riseItem}>{title}</motion.h1>
+        <motion.p variants={riseItem}>{description}</motion.p>
       </div>
-      {action}
-    </header>
+
+      {action && <motion.div variants={riseItem}>{action}</motion.div>}
+    </motion.header>
   );
 }

@@ -4,7 +4,7 @@
   z-index: 80;
   display: grid;
   place-items: center;
-  background: rgb(0 0 0 / 80%);
+  background: rgb(0 0 0 / 78%);
   pointer-events: none;
 }
 
@@ -20,6 +20,12 @@
   border-radius: 22px;
   background: var(--surface-raised);
   color: var(--accent);
+  box-shadow: 0 30px 90px rgb(0 0 0 / 55%);
+}
+
+.dropOverlay > div > span {
+  display: grid;
+  place-items: center;
 }
 
 .dropOverlay strong {
@@ -30,7 +36,7 @@
   letter-spacing: -0.035em;
 }
 
-.dropOverlay span {
+.dropOverlay div > span:last-child {
   color: var(--text-secondary);
   font-size: 9px;
 }

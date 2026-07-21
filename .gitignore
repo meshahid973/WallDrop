@@ -7,12 +7,22 @@ yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 
+# Dependencies and builds
 node_modules
 dist
 dist-ssr
 *.local
+src-tauri/target/
+src-tauri/gen/
 
-# Editor directories and files
+# Local WallDrop patch artifacts
+_walldrop_backups/
+WallDrop-*.zip
+install_WALLDROP_*.ps1
+PATCH_NOTES.md
+SHA256SUMS.txt
+
+# Editors and operating systems
 .vscode/*
 !.vscode/extensions.json
 .idea
@@ -22,5 +32,3 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
-
-_walldrop_backups/

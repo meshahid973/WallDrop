@@ -1,12 +1,15 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import App from "./App";
+import App from "./app/App";
 import "./styles/tokens.css";
 import "./styles/global.css";
 import "./styles/transitions.css";
 
 const root = document.getElementById("root");
-if (!root) throw new Error("WallDrop could not find the root element.");
+
+if (!root) {
+  throw new Error("WallDrop could not find the root element.");
+}
 
 createRoot(root).render(
   <StrictMode>

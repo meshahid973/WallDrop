@@ -1,3 +1,8 @@
+import {
+  AnimatePresence,
+  LayoutGroup,
+  motion,
+} from "motion/react";
 import type { Wallpaper } from "../../types/wallpaper";
 import { WallpaperCard } from "./WallpaperCard";
 import styles from "./WallpaperGrid.module.css";
@@ -9,18 +14,28 @@ type Props = {
   onDelete: (id: string) => void;
 };
 
-export function WallpaperGrid({ wallpapers, onPreview, onFavorite, onDelete }: Props) {
+export function WallpaperGrid({
+  wallpapers,
+  onPreview,
+  onFavorite,
+  onDelete,
+}: Props) {
   return (
-    <div className={styles.grid}>
-      {wallpapers.map((wallpaper) => (
-        <WallpaperCard
-          key={wallpaper.id}
-          wallpaper={wallpaper}
-          onPreview={() => onPreview(wallpaper.id)}
-          onFavorite={() => onFavorite(wallpaper.id)}
-          onDelete={() => onDelete(wallpaper.id)}
-        />
-      ))}
-    </div>
+    <LayoutGroup>
+      <motion.div className={styles.grid} layout>
+        <AnimatePresence mode="popLayout">
+          {wallpapers.map((wallpaper, index) => (
+            <WallpaperCard
+              key={wallpaper.id}
+              wallpaper={wallpaper}
+              index={index}
+              onPreview={() => onPreview(wallpaper.id)}
+              onFavorite={() => onFavorite(wallpaper.id)}
+              onDelete={() => onDelete(wallpaper.id)}
+            />
+          ))}
+        </AnimatePresence>
+      </motion.div>
+    </LayoutGroup>
   );
 }

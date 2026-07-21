@@ -12,30 +12,30 @@
 .navigation {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 5px;
 }
 
 .item {
   position: relative;
   display: flex;
   width: 100%;
-  height: 40px;
+  height: 42px;
   align-items: center;
   gap: 11px;
   overflow: hidden;
   padding: 0 12px;
   border: 0;
-  border-radius: 11px;
+  border-radius: 12px;
   background: transparent;
-  color: #76746f;
+  color: #74716b;
   font-size: 11px;
-  font-weight: 590;
+  font-weight: 620;
   text-align: left;
   white-space: nowrap;
   cursor: pointer;
   transition:
-    color 160ms ease,
-    background-color 160ms ease;
+    color 170ms ease,
+    background-color 170ms ease;
 }
 
 .sidebar[data-collapsed="true"] .item {
@@ -44,12 +44,8 @@
 }
 
 .item:hover {
-  color: #d8d6d0;
+  color: #e2dfd8;
   background: rgb(255 255 255 / 3.5%);
-}
-
-.item:hover .icon {
-  transform: translateX(2px);
 }
 
 .active {
@@ -59,60 +55,60 @@
 .highlight {
   position: absolute;
   inset: 0;
-  border: 1px solid color-mix(in srgb, var(--accent) 18%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent) 22%, transparent);
   border-radius: inherit;
   background:
-    linear-gradient(90deg, color-mix(in srgb, var(--accent) 11%, transparent), transparent 72%),
+    linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--accent) 13%, transparent),
+      transparent 80%
+    ),
     rgb(255 255 255 / 3%);
 }
 
 .highlight::before {
   position: absolute;
-  top: 10px;
-  bottom: 10px;
+  top: 9px;
+  bottom: 9px;
   left: 0;
-  width: 2px;
+  width: 3px;
   border-radius: 999px;
   background: var(--accent);
   content: "";
 }
 
-.icon,
+.iconWrap,
 .label {
   position: relative;
   z-index: 1;
 }
 
-.icon {
+.iconWrap {
+  display: grid;
   flex: 0 0 auto;
-  transition:
-    color 160ms ease,
-    transform 180ms var(--ease-out);
+  place-items: center;
 }
 
-.active .icon {
+.active .iconWrap {
   color: var(--accent);
 }
 
 .collapse {
   display: flex;
   width: 100%;
-  height: 34px;
+  height: 36px;
   align-items: center;
   justify-content: center;
   gap: 7px;
   border: 0;
-  border-radius: 9px;
+  border-radius: 10px;
   background: transparent;
-  color: #4f4e4a;
+  color: #55524d;
   font-size: 9px;
   cursor: pointer;
-  transition:
-    color 150ms ease,
-    background-color 150ms ease;
 }
 
 .collapse:hover {
-  color: #aaa7a0;
+  color: #b4b0a8;
   background: rgb(255 255 255 / 3%);
 }

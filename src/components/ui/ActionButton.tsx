@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { motion, useReducedMotion } from "motion/react";
+import { motion } from "motion/react";
 import clsx from "clsx";
 import styles from "./ActionButton.module.css";
 
@@ -16,18 +16,22 @@ export function ActionButton({
   variant = "secondary",
   onClick,
 }: Props) {
-  const reduceMotion = useReducedMotion();
-
   return (
     <motion.button
       className={clsx(styles.button, styles[variant])}
       type="button"
-      whileHover={reduceMotion ? undefined : { y: -1 }}
-      whileTap={reduceMotion ? undefined : { scale: 0.98 }}
+      whileHover={{ y: -3, scale: 1.015 }}
+      whileTap={{ y: 0, scale: 0.965 }}
+      transition={{ type: "spring", stiffness: 420, damping: 27 }}
       onClick={onClick}
     >
-      {icon}
-      {children}
+      <motion.span
+        className={styles.icon}
+        whileHover={{ rotate: -5, scale: 1.08 }}
+      >
+        {icon}
+      </motion.span>
+      <span>{children}</span>
     </motion.button>
   );
 }

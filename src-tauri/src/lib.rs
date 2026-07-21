@@ -152,10 +152,7 @@ fn import_wallpapers(paths: Vec<String>, app: AppHandle) -> Result<ImportBatch, 
         }
     }
 
-    Ok(ImportBatch {
-        wallpapers,
-        rejected,
-    })
+    Ok(ImportBatch { wallpapers, rejected })
 }
 
 fn remove_managed_file(path: &str, root: &Path) -> Result<(), String> {
@@ -164,9 +161,7 @@ fn remove_managed_file(path: &str, root: &Path) -> Result<(), String> {
         return Ok(());
     }
 
-    let candidate = candidate
-        .canonicalize()
-        .map_err(|error| error.to_string())?;
+    let candidate = candidate.canonicalize().map_err(|error| error.to_string())?;
     let root = root.canonicalize().map_err(|error| error.to_string())?;
     if !candidate.starts_with(&root) {
         return Err("WallDrop refused to delete a file outside its managed library.".into());
@@ -199,10 +194,7 @@ pub fn run() {
         .plugin(tauri_plugin_store::Builder::new().build())
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init())
-        .invoke_handler(tauri::generate_handler![
-            import_wallpapers,
-            delete_wallpaper
-        ])
+        .invoke_handler(tauri::generate_handler![import_wallpapers, delete_wallpaper])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
 }

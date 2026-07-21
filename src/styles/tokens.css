@@ -7,21 +7,36 @@
   --surface-hover: #121212;
   --border: rgb(255 255 255 / 7%);
   --border-strong: rgb(255 255 255 / 13%);
-  --text: #f6f5f1;
-  --text-secondary: #a6a39d;
-  --text-muted: #66645f;
+  --text: #f7f6f1;
+  --text-secondary: #a8a59e;
+  --text-muted: #696761;
+
   --accent: #d9ff43;
   --accent-2: #ff7848;
-  --accent-ink: #0b0d06;
-  --poster: #d9ff43;
-  --poster-ink: #11150a;
+  --accent-ink: #0c1005;
+
+  --hero: #d9ff43;
+  --hero-ink: #11150a;
+  --hero-panel: #4d5cff;
+  --hero-panel-ink: #fff;
+
   --radius-sm: 10px;
   --radius-md: 16px;
-  --radius-lg: 22px;
+  --radius-lg: 24px;
   --titlebar-height: 36px;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-  --font-ui: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
-  --font-display: "Segoe UI Variable Display", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+
+  --font-ui:
+    "Segoe UI Variable Text",
+    "Segoe UI",
+    system-ui,
+    sans-serif;
+  --font-display:
+    "Segoe UI Variable Display",
+    "Segoe UI Variable Text",
+    "Segoe UI",
+    system-ui,
+    sans-serif;
 
   font-family: var(--font-ui);
   font-synthesis: none;
@@ -29,25 +44,31 @@
 }
 
 [data-theme="cobalt"] {
-  --accent: #5b6cff;
-  --accent-2: #36d9ff;
-  --accent-ink: #fff;
-  --poster: #4655f6;
-  --poster-ink: #fff;
+  --accent: #65efff;
+  --accent-2: #ff5ca8;
+  --accent-ink: #061114;
+  --hero: #4655f6;
+  --hero-ink: #fff;
+  --hero-panel: #d9ff43;
+  --hero-panel-ink: #11150a;
 }
 
 [data-theme="sunset"] {
-  --accent: #ff7048;
-  --accent-2: #ffb02e;
-  --accent-ink: #160805;
-  --poster: #ff7048;
-  --poster-ink: #160805;
+  --accent: #ffcf3f;
+  --accent-2: #ff5f4a;
+  --accent-ink: #171006;
+  --hero: #ff7048;
+  --hero-ink: #160805;
+  --hero-panel: #ffd447;
+  --hero-panel-ink: #171006;
 }
 
 [data-theme="paper"] {
-  --accent: #f2efe7;
-  --accent-2: #aeb8c0;
-  --accent-ink: #0a0a0a;
-  --poster: #ece8de;
-  --poster-ink: #0b0b0b;
+  --accent: #111;
+  --accent-2: #668cff;
+  --accent-ink: #fff;
+  --hero: #ece8de;
+  --hero-ink: #0d0d0d;
+  --hero-panel: #111;
+  --hero-panel-ink: #fff;
 }
