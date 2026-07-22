@@ -3,7 +3,6 @@ import {
   useEffect,
   useMemo,
   useRef,
-  useState,
 } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { ImagePlus, Images, Search, X } from "lucide-react";
@@ -21,6 +20,7 @@ import { WallpaperGrid } from "../../components/wallpaper/WallpaperGrid";
 import { useStickyToolbar } from "../../hooks/useStickyToolbar";
 import { useWallpaperActions } from "../../hooks/useWallpaperActions";
 import { useWallpaperImport } from "../../hooks/useWallpaperImport";
+import { useLibrarySessionStore } from "../../stores/librarySessionStore";
 import { useUiStore } from "../../stores/uiStore";
 import { useWallpaperStore } from "../../stores/wallpaperStore";
 import type { OrientationFilter } from "../../types/wallpaper";
@@ -29,9 +29,16 @@ import styles from "./LibraryView.module.css";
 const filters: OrientationFilter[] = ["all", "landscape", "portrait"];
 
 export function LibraryView() {
-  const [query, setQuery] = useState("");
-  const [filter, setFilter] = useState<OrientationFilter>("all");
   const searchInput = useRef<HTMLInputElement | null>(null);
+  const query = useLibrarySessionStore((state) => state.query);
+  const filter = useLibrarySessionStore((state) => state.orientation);
+  const setQuery = useLibrarySessionStore((state) => state.setQuery);
+  const setFilter = useLibrarySessionStore(
+    (state) => state.setOrientation,
+  );
+  const clearSessionFilters = useLibrarySessionStore(
+    (state) => state.clearFilters,
+  );
   const deferredQuery = useDeferredValue(query);
   const { sentinelRef, stuck } = useStickyToolbar();
   const wallpapers = useWallpaperStore((state) => state.wallpapers);
@@ -83,8 +90,7 @@ export function LibraryView() {
   const hasFilters = Boolean(query.trim()) || filter !== "all";
 
   function clearFilters() {
-    setQuery("");
-    setFilter("all");
+    clearSessionFilters();
     searchInput.current?.focus();
   }
 
@@ -199,6 +205,7 @@ export function LibraryView() {
           onPreview={setPreview}
           onFavorite={toggleFavorite}
           onRepair={repairThumbnail}
+          focusMemory="library"
         />
       ) : (
         <EmptyState>

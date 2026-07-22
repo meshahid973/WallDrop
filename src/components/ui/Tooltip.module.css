@@ -1,0 +1,38 @@
+.anchor {
+  position: relative;
+  display: inline-grid;
+}
+
+.positioner {
+  position: absolute;
+  top: calc(100% + 7px);
+  z-index: 12;
+  pointer-events: none;
+}
+
+.positioner[data-align="start"] {
+  left: 0;
+}
+
+.positioner[data-align="center"] {
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.positioner[data-align="end"] {
+  right: 0;
+}
+
+.tooltip {
+  display: block;
+  padding: 5px 7px;
+  border: 1px solid rgb(255 255 255 / 12%);
+  border-radius: 7px;
+  background: #111;
+  color: #d8d6d0;
+  box-shadow: 0 8px 22px rgb(0 0 0 / 34%);
+  font-size: 8px;
+  font-weight: 650;
+  line-height: 1;
+  white-space: nowrap;
+}

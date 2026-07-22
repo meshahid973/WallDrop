@@ -10,7 +10,6 @@ import {
   quickSpring,
   softSpring,
 } from "../../app/motion";
-import { wallpaperAssetUrl } from "../../native/wallpapers";
 import { useRuntimeStore } from "../../stores/runtimeStore";
 import { useUiStore } from "../../stores/uiStore";
 import { useWallpaperStore } from "../../stores/wallpaperStore";
@@ -18,6 +17,7 @@ import type { Wallpaper } from "../../types/wallpaper";
 import { ModalShell } from "../ui/ModalShell";
 import { ApplyIndicator } from "./ApplyIndicator";
 import { FavoriteButton } from "./FavoriteButton";
+import { ProgressiveWallpaperImage } from "./ProgressiveWallpaperImage";
 import styles from "./WallpaperPreviewModal.module.css";
 
 type Props = {
@@ -86,6 +86,9 @@ export function WallpaperPreviewModal({
   const broken = useWallpaperStore((state) =>
     state.brokenThumbnailIds.includes(wallpaper.id),
   );
+  const thumbnailRevision = useWallpaperStore(
+    (state) => state.thumbnailRevisions[wallpaper.id] ?? 0,
+  );
   const setRenameWallpaperId = useUiStore(
     (state) => state.setRenameWallpaperId,
   );
@@ -101,25 +104,26 @@ export function WallpaperPreviewModal({
       <div className={styles.layout}>
         <div className={styles.preview}>
           <AnimatePresence initial={false} mode="sync">
-            <motion.img
+            <motion.div
               key={wallpaper.id}
-              src={wallpaperAssetUrl(wallpaper.filePath)}
-              alt={wallpaper.name}
+              className={styles.previewImage}
               initial={{ opacity: 0, y: 16, scale: 0.96 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, scale: 1.01 }}
-              transition={
-                {
-                  ...softSpring,
-                  opacity: {
-                    duration: 0.22,
-                    ease: motionEase,
-                  },
-                }
-              }
-              decoding="async"
-              draggable={false}
-            />
+              transition={{
+                ...softSpring,
+                opacity: {
+                  duration: 0.22,
+                  ease: motionEase,
+                },
+              }}
+            >
+              <ProgressiveWallpaperImage
+                wallpaper={wallpaper}
+                thumbnailRevision={thumbnailRevision}
+                thumbnailBroken={broken}
+              />
+            </motion.div>
           </AnimatePresence>
         </div>
 

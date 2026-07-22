@@ -118,3 +118,23 @@ The renderer never reads or writes arbitrary files directly.
   rebuilding the modal shell.
 - Context-menu positioning, roving keyboard focus and the shared row highlight
   are owned entirely by `WallpaperContextMenu`.
+
+## Fast-preview and grid ownership
+
+- `src/services/wallpaperPreload.ts` owns delayed original-image decoding and
+  cancels pending work when pointer intent or window activity ends.
+- `ProgressiveWallpaperImage` shows the managed thumbnail immediately and
+  crossfades the decoded original over it without rebuilding Preview.
+- `WallpaperCardContainer` owns per-wallpaper runtime subscriptions, thumbnail
+  retry state and delayed original-image preloading.
+- `WallpaperGrid` owns only stable records, roving keyboard focus and geometric
+  arrow-key navigation.
+- `librarySessionStore` keeps Library query, orientation and focused-card state
+  for the current renderer session only; it is intentionally not persisted.
+- Thumbnail failures receive one cache-busted retry before the wallpaper enters
+  the manual repair state.
+- `useDocumentVisibility` treats an unfocused or hidden WebView as inactive so
+  Home motion, hover backgrounds and scheduled preloads stop while WallDrop is
+  in the tray.
+- The title bar listens for native resize and focus events and queries the
+  maximized state so its Maximize/Restore control reflects Windows accurately.

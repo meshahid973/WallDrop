@@ -1,0 +1,38 @@
+.frame {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 14px;
+  background: #080808;
+  box-shadow: 0 22px 62px rgb(0 0 0 / 54%);
+}
+
+.frame img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transition: opacity 160ms ease;
+}
+
+.placeholder {
+  opacity: 1;
+}
+
+.full {
+  opacity: 0;
+}
+
+.frame[data-ready="true"] .placeholder {
+  opacity: 0;
+}
+
+.frame[data-ready="true"] .full {
+  opacity: 1;
+}
+
+.frame[data-failed="true"] .placeholder {
+  opacity: 1;
+}

@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { motionEase } from "../../app/motion";
 import { wallpaperAssetUrl } from "../../native/wallpapers";
@@ -5,14 +6,21 @@ import { useRuntimeStore } from "../../stores/runtimeStore";
 import { useWallpaperStore } from "../../stores/wallpaperStore";
 import styles from "./HoverBackdrop.module.css";
 
-export function HoverBackdrop() {
+type Props = {
+  active: boolean;
+};
+
+export function HoverBackdrop({ active }: Props) {
+  const [retryAttempt, setRetryAttempt] = useState(0);
   const appliedFeedbackId = useRuntimeStore(
     (state) => state.appliedFeedbackId,
   );
   const hoveredWallpaperId = useWallpaperStore(
     (state) => state.hoveredWallpaperId,
   );
-  const targetId = appliedFeedbackId ?? hoveredWallpaperId;
+  const targetId = active
+    ? appliedFeedbackId ?? hoveredWallpaperId
+    : null;
   const wallpaper = useWallpaperStore((state) => {
     if (!targetId) return undefined;
 
@@ -35,12 +43,16 @@ export function HoverBackdrop() {
     (state) => state.markThumbnailBroken,
   );
 
+  useEffect(() => {
+    setRetryAttempt(0);
+  }, [broken, revision, targetId]);
+
   return (
     <div className={styles.backdrop} aria-hidden="true">
       <AnimatePresence mode="sync">
-        {wallpaper && (
+        {active && wallpaper && (
           <motion.div
-            key={`${wallpaper.id}-${revision}-${appliedFeedbackId ? "applied" : "hover"}`}
+            key={`${wallpaper.id}-${revision}-${retryAttempt}-${appliedFeedbackId ? "applied" : "hover"}`}
             className={styles.layer}
             data-applied={appliedFeedbackId === wallpaper.id}
             initial={{ opacity: 0 }}
@@ -51,12 +63,17 @@ export function HoverBackdrop() {
             <img
               src={wallpaperAssetUrl(
                 broken ? wallpaper.filePath : wallpaper.thumbnailPath,
-                broken ? 0 : revision,
+                broken ? 0 : revision * 10 + retryAttempt,
               )}
               alt=""
               draggable={false}
               decoding="async"
               onError={() => {
+                if (!broken && retryAttempt === 0) {
+                  setRetryAttempt(1);
+                  return;
+                }
+
                 if (!broken) {
                   markThumbnailBroken(wallpaper.id);
                 }

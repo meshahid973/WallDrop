@@ -13,11 +13,13 @@ import { RenameWallpaperModal } from "../components/wallpaper/RenameWallpaperMod
 import { WallpaperContextMenu } from "../components/wallpaper/WallpaperContextMenu";
 import { ImportController } from "../features/import/ImportController";
 import { useAppShortcuts } from "../hooks/useAppShortcuts";
+import { useDocumentVisibility } from "../hooks/useDocumentVisibility";
 import { useTrayIntegration } from "../hooks/useTrayIntegration";
 import { useViewScrollRestoration } from "../hooks/useViewScrollRestoration";
 import { useWallpaperActions } from "../hooks/useWallpaperActions";
 import { useWallpaperRotation } from "../hooks/useWallpaperRotation";
 import { applyWallpaperById } from "../services/wallpaperApplication";
+import { cancelScheduledWallpaperPreloads } from "../services/wallpaperPreload";
 import { useSettingsStore } from "../stores/settingsStore";
 import { useUiStore } from "../stores/uiStore";
 import { useWallpaperStore } from "../stores/wallpaperStore";
@@ -61,6 +63,7 @@ function ViewStage({ viewId, children }: ViewStageProps) {
 }
 
 export default function App() {
+  const documentActive = useDocumentVisibility();
   const activeView = useUiStore((state) => state.activeView);
   const notice = useUiStore((state) => state.notice);
   const clearNotice = useUiStore((state) => state.clearNotice);
@@ -129,6 +132,13 @@ export default function App() {
   }, [activeView, setHoveredWallpaper]);
 
   useEffect(() => {
+    if (documentActive) return;
+
+    setHoveredWallpaper(null);
+    cancelScheduledWallpaperPreloads();
+  }, [documentActive, setHoveredWallpaper]);
+
+  useEffect(() => {
     if (!notice) return;
 
     const timeout = window.setTimeout(clearNotice, 2800);
@@ -153,7 +163,9 @@ export default function App() {
           <Sidebar />
 
           <main className={styles.content}>
-            {libraryStatus === "ready" && <HoverBackdrop />}
+            {libraryStatus === "ready" && (
+              <HoverBackdrop active={documentActive} />
+            )}
 
             {libraryStatus === "ready" ? (
               <AnimatePresence initial={false} mode="sync">
