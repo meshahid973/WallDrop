@@ -138,3 +138,17 @@ The renderer never reads or writes arbitrary files directly.
   in the tray.
 - The title bar listens for native resize and focus events and queries the
   maximized state so its Maximize/Restore control reflects Windows accurately.
+
+
+## Visual system ownership
+
+- `src/styles/tokens.css` defines the four-level black surface hierarchy,
+  three-radius scale and shared four-pixel spacing rhythm.
+- Wallpaper media uses a stable 16:10 editorial ratio so grid rows do not
+  change proportions while the window resizes.
+- Current-wallpaper state is represented by the card edge and metadata rather
+  than a floating artwork badge.
+- Configuration controls use restrained motion; lively springs remain reserved
+  for wallpaper actions and success feedback.
+- Component CSS consumes shared surface, radius and spacing tokens instead of
+  introducing new near-black values.

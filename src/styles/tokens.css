@@ -1,10 +1,12 @@
 :root {
   color-scheme: dark;
 
-  --black: #000;
-  --surface: #070707;
-  --surface-raised: #0c0c0c;
-  --surface-hover: #121212;
+  --canvas: #000;
+  --black: var(--canvas);
+  --surface: #060606;
+  --surface-raised: #0a0a0a;
+  --surface-hover: #101010;
+
   --border: rgb(255 255 255 / 7%);
   --border-strong: rgb(255 255 255 / 13%);
   --text: #f7f6f1;
@@ -22,9 +24,19 @@
   --hero-panel: #4d5cff;
   --hero-panel-ink: #fff;
 
-  --radius-sm: 10px;
-  --radius-md: 16px;
-  --radius-lg: 24px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 28px;
+  --space-8: 32px;
+
   --titlebar-height: 36px;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 

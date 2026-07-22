@@ -1,8 +1,8 @@
 .panel {
   overflow: hidden;
   border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  background: rgb(7 7 7 / 92%);
+  border-radius: var(--radius-lg);
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
   transition:
     border-color 320ms var(--ease-out),
     background-color 420ms var(--ease-out);
@@ -78,7 +78,7 @@
   gap: 8px;
   padding: 7px 9px;
   border: 1px solid var(--border);
-  border-radius: 11px;
+  border-radius: var(--radius-md);
   background: var(--surface-raised);
   color: var(--text-secondary);
   cursor: pointer;
@@ -97,7 +97,7 @@
 }
 
 .themes button > strong {
-  font-size: 8px;
+  font-size: 9px;
   font-weight: 680;
 }
 
@@ -108,7 +108,7 @@
   flex: 0 0 auto;
   overflow: hidden;
   border: 1px solid rgb(255 255 255 / 14%);
-  border-radius: 7px;
+  border-radius: var(--radius-sm);
   background: var(--theme-primary);
 }
 
@@ -161,10 +161,10 @@
   height: 34px;
   padding: 0 11px;
   border: 1px solid var(--border);
-  border-radius: 9px;
+  border-radius: var(--radius-sm);
   background: var(--surface-raised);
   color: var(--text-muted);
-  font-size: 8px;
+  font-size: 9px;
   font-weight: 680;
   cursor: pointer;
   transition:
@@ -198,7 +198,7 @@
   padding: 3px;
   border: 1px solid var(--border-strong);
   border-radius: 999px;
-  background: #171717;
+  background: var(--surface-hover);
   cursor: pointer;
   transition:
     background-color 320ms var(--ease-out),

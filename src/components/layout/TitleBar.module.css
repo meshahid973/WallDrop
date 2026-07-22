@@ -6,7 +6,7 @@
   align-items: center;
   justify-content: space-between;
   border-bottom: 1px solid var(--border);
-  background: #040404;
+  background: var(--surface);
 }
 
 .identity {
@@ -24,12 +24,30 @@
   position: relative;
   width: 16px;
   height: 16px;
-  overflow: hidden;
+  flex: 0 0 auto;
+}
+
+.mark::before,
+.mark::after {
+  position: absolute;
+  width: 10px;
+  height: 8px;
   border: 1px solid var(--border-strong);
-  border-radius: 5px;
-  background:
-    linear-gradient(145deg, #eee 0 34%, #151515 35% 62%, #777 63% 100%);
-  transform: rotate(-8deg);
+  border-radius: 3px;
+  background: var(--surface-raised);
+  content: "";
+}
+
+.mark::before {
+  top: 2px;
+  left: 1px;
+}
+
+.mark::after {
+  right: 1px;
+  bottom: 2px;
+  border-color: color-mix(in srgb, var(--accent) 48%, var(--border-strong));
+  background: color-mix(in srgb, var(--accent) 18%, var(--surface-raised));
 }
 
 .controls {

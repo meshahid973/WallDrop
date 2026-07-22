@@ -109,7 +109,7 @@
 .posterBack {
   position: absolute;
   inset: 5% 3% 4% 10%;
-  border-radius: 30px;
+  border-radius: var(--radius-lg);
   background: var(--hero-panel);
   transform: rotate(3deg);
   transition: background-color 520ms var(--ease-out);
@@ -120,8 +120,8 @@
   inset: 12% 9% 8% 2%;
   overflow: hidden;
   border: 2px solid color-mix(in srgb, var(--hero-panel-ink) 18%, transparent);
-  border-radius: 22px;
-  background: #111;
+  border-radius: var(--radius-lg);
+  background: var(--surface-hover);
   box-shadow: 16px 18px 0 color-mix(in srgb, var(--hero-ink) 17%, transparent);
   transform: rotate(-3deg);
 }

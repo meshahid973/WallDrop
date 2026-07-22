@@ -170,8 +170,8 @@ export function HomeView() {
 
         <div className={styles.ticker} aria-hidden="true">
           <div className={styles.tickerTrack}>
-            <span>DROP · ORGANIZE · PREVIEW · FAVORITE · SWITCH · </span>
-            <span>DROP · ORGANIZE · PREVIEW · FAVORITE · SWITCH · </span>
+            <span>DROP · PREVIEW · APPLY · </span>
+            <span>DROP · PREVIEW · APPLY · </span>
           </div>
         </div>
       </motion.section>

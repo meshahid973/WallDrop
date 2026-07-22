@@ -2,8 +2,9 @@ import type { CSSProperties } from "react";
 import { motion } from "motion/react";
 import { Check, Pause, Play } from "lucide-react";
 import {
-  bouncySpring,
+  quickSpring,
   riseItem,
+  softSpring,
   staggerContainer,
 } from "../../app/motion";
 import { PageHeader } from "../../components/ui/PageHeader";
@@ -43,14 +44,14 @@ function Toggle({
       role="switch"
       aria-label={label}
       aria-checked={checked}
-      whileHover={{ scale: 1.06 }}
-      whileTap={{ scale: 0.9 }}
-      transition={bouncySpring}
+      whileHover={{ scale: 1.02 }}
+      whileTap={{ scale: 0.96 }}
+      transition={quickSpring}
       onClick={() => onChange(!checked)}
     >
       <motion.span
         animate={{ x: checked ? 16 : 0 }}
-        transition={bouncySpring}
+        transition={quickSpring}
       />
     </motion.button>
   );
@@ -117,9 +118,9 @@ export function SettingsView() {
                   style={themeStyle}
                   data-selected={selected}
                   aria-pressed={selected}
-                  whileHover={{ y: -4, scale: 1.035 }}
-                  whileTap={{ scale: 0.9 }}
-                  transition={bouncySpring}
+                  whileHover={{ y: -2, scale: 1.015 }}
+                  whileTap={{ scale: 0.96 }}
+                  transition={softSpring}
                   onClick={() => setTheme(option.id as ThemeId)}
                 >
                   <span className={styles.swatch} aria-hidden="true">
@@ -161,7 +162,7 @@ export function SettingsView() {
               className={styles.rotationControls}
               initial={{ opacity: 0, y: -8, scale: 0.98 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
-              transition={bouncySpring}
+              transition={softSpring}
             >
               <div className={styles.intervals}>
                 {rotationIntervals.map((minutes) => (
@@ -170,9 +171,9 @@ export function SettingsView() {
                     type="button"
                     data-selected={rotationIntervalMinutes === minutes}
                     aria-pressed={rotationIntervalMinutes === minutes}
-                    whileHover={{ y: -2, scale: 1.035 }}
-                    whileTap={{ scale: 0.9 }}
-                    transition={bouncySpring}
+                    whileHover={{ y: -1, scale: 1.015 }}
+                    whileTap={{ scale: 0.96 }}
+                    transition={quickSpring}
                     onClick={() =>
                       setRotationIntervalMinutes(
                         minutes as RotationIntervalMinutes,
@@ -188,9 +189,9 @@ export function SettingsView() {
                 className={styles.pauseButton}
                 type="button"
                 data-paused={rotationPaused}
-                whileHover={{ y: -2, scale: 1.025 }}
-                whileTap={{ scale: 0.92 }}
-                transition={bouncySpring}
+                whileHover={{ y: -1, scale: 1.015 }}
+                whileTap={{ scale: 0.96 }}
+                transition={quickSpring}
                 onClick={() => setRotationPaused(!rotationPaused)}
               >
                 {rotationPaused ? <Play size={14} /> : <Pause size={14} />}

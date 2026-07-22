@@ -226,10 +226,6 @@ const WallpaperCardComponent = forwardRef<HTMLElement, Props>(
 
           <span className={styles.scrim} aria-hidden="true" />
 
-          {current && (
-            <span className={styles.activeBadge}>ACTIVE</span>
-          )}
-
           <div className={styles.actions}>
             <span className={styles.actionSlot} data-order="apply">
               <Tooltip
@@ -292,6 +288,8 @@ const WallpaperCardComponent = forwardRef<HTMLElement, Props>(
         <div className={styles.meta}>
           <strong title={wallpaper.name}>{wallpaper.name}</strong>
           <span>
+            {current && <em>Current</em>}
+            {current && " · "}
             {wallpaper.width} × {wallpaper.height}
           </span>
         </div>
