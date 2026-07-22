@@ -1,6 +1,12 @@
+import {
+  type KeyboardEvent,
+  useEffect,
+  useState,
+} from "react";
 import { AnimatePresence, motion } from "motion/react";
 import {
-  CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
   Pencil,
   Trash2,
   Wrench,
@@ -10,6 +16,8 @@ import {
   quickSpring,
   softSpring,
 } from "../../app/motion";
+import { wallpaperAssetUrl } from "../../native/wallpapers";
+import { preloadWallpaperAsset } from "../../services/wallpaperPreload";
 import { useRuntimeStore } from "../../stores/runtimeStore";
 import { useUiStore } from "../../stores/uiStore";
 import { useWallpaperStore } from "../../stores/wallpaperStore";
@@ -22,12 +30,21 @@ import styles from "./WallpaperPreviewModal.module.css";
 
 type Props = {
   wallpaper: Wallpaper;
+  previousWallpaper: Wallpaper | undefined;
+  nextWallpaper: Wallpaper | undefined;
   onClose: () => void;
+  onNavigate: (id: string) => void;
   onApply: () => void;
   onFavorite: () => void;
   onDelete: () => void;
   onRepair: () => void;
 };
+
+type PreviewAspect =
+  | "ultrawide"
+  | "landscape"
+  | "balanced"
+  | "portrait";
 
 const actionContainer = {
   hidden: {},
@@ -61,14 +78,27 @@ function formatBytes(bytes: number) {
   return `${(bytes / 1024 / 1024).toFixed(1)} MB`;
 }
 
+function getPreviewAspect(wallpaper: Wallpaper): PreviewAspect {
+  const ratio = wallpaper.width / Math.max(1, wallpaper.height);
+
+  if (ratio >= 2.05) return "ultrawide";
+  if (ratio >= 1.18) return "landscape";
+  if (ratio <= 0.88) return "portrait";
+  return "balanced";
+}
+
 export function WallpaperPreviewModal({
   wallpaper,
+  previousWallpaper,
+  nextWallpaper,
   onClose,
+  onNavigate,
   onApply,
   onFavorite,
   onDelete,
   onRepair,
 }: Props) {
+  const [immersive, setImmersive] = useState(false);
   const current = useRuntimeStore(
     (state) => state.currentWallpaperId === wallpaper.id,
   );
@@ -92,6 +122,7 @@ export function WallpaperPreviewModal({
   const setRenameWallpaperId = useUiStore(
     (state) => state.setRenameWallpaperId,
   );
+  const aspect = getPreviewAspect(wallpaper);
 
   const applyState = applying
     ? "loading"
@@ -99,21 +130,69 @@ export function WallpaperPreviewModal({
       ? "success"
       : "idle";
 
+  useEffect(() => {
+    const neighbors = [previousWallpaper, nextWallpaper];
+
+    for (const neighbor of neighbors) {
+      if (!neighbor) continue;
+
+      void preloadWallpaperAsset(
+        wallpaperAssetUrl(neighbor.filePath),
+      ).catch(() => undefined);
+    }
+  }, [nextWallpaper, previousWallpaper]);
+
+  function handleDialogKeyDown(
+    event: KeyboardEvent<HTMLElement>,
+  ): boolean {
+    if (event.altKey || event.ctrlKey || event.metaKey) return false;
+
+    if (event.key === "Escape" && immersive) {
+      setImmersive(false);
+      return true;
+    }
+
+    if (event.key === "ArrowLeft" && previousWallpaper) {
+      onNavigate(previousWallpaper.id);
+      return true;
+    }
+
+    if (event.key === "ArrowRight" && nextWallpaper) {
+      onNavigate(nextWallpaper.id);
+      return true;
+    }
+
+    return false;
+  }
+
   return (
-    <ModalShell label={`Preview ${wallpaper.name}`} onClose={onClose} wide>
-      <div className={styles.layout}>
-        <div className={styles.preview}>
+    <ModalShell
+      label={`Preview ${wallpaper.name}`}
+      onClose={onClose}
+      onDialogKeyDown={handleDialogKeyDown}
+      wide
+    >
+      <div
+        className={styles.layout}
+        data-aspect={aspect}
+        data-immersive={immersive}
+      >
+        <div
+          className={styles.preview}
+          title="Double-click to toggle immersive preview"
+          onDoubleClick={() => setImmersive((active) => !active)}
+        >
           <AnimatePresence initial={false} mode="sync">
             <motion.div
               key={wallpaper.id}
               className={styles.previewImage}
-              initial={{ opacity: 0, y: 16, scale: 0.96 }}
+              initial={{ opacity: 0, y: 14, scale: 0.965 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, scale: 1.01 }}
+              exit={{ opacity: 0, scale: 1.008 }}
               transition={{
                 ...softSpring,
                 opacity: {
-                  duration: 0.22,
+                  duration: 0.2,
                   ease: motionEase,
                 },
               }}
@@ -125,30 +204,64 @@ export function WallpaperPreviewModal({
               />
             </motion.div>
           </AnimatePresence>
+
+          <motion.button
+            className={styles.previous}
+            type="button"
+            aria-label="Previous wallpaper"
+            title="Previous wallpaper (Left arrow)"
+            disabled={!previousWallpaper}
+            whileHover={previousWallpaper ? { x: -2, scale: 1.04 } : undefined}
+            whileTap={previousWallpaper ? { scale: 0.92 } : undefined}
+            transition={quickSpring}
+            onDoubleClick={(event) => event.stopPropagation()}
+            onClick={(event) => {
+              event.stopPropagation();
+              if (previousWallpaper) onNavigate(previousWallpaper.id);
+            }}
+          >
+            <ChevronLeft size={18} />
+          </motion.button>
+
+          <motion.button
+            className={styles.next}
+            type="button"
+            aria-label="Next wallpaper"
+            title="Next wallpaper (Right arrow)"
+            disabled={!nextWallpaper}
+            whileHover={nextWallpaper ? { x: 2, scale: 1.04 } : undefined}
+            whileTap={nextWallpaper ? { scale: 0.92 } : undefined}
+            transition={quickSpring}
+            onDoubleClick={(event) => event.stopPropagation()}
+            onClick={(event) => {
+              event.stopPropagation();
+              if (nextWallpaper) onNavigate(nextWallpaper.id);
+            }}
+          >
+            <ChevronRight size={18} />
+          </motion.button>
         </div>
 
         <AnimatePresence initial={false} mode="sync">
           <motion.aside
             key={wallpaper.id}
             className={styles.details}
+            aria-hidden={immersive}
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 5 }}
             transition={{ ...softSpring, delay: 0.09 }}
           >
             <div className={styles.statusLine}>
-              <span>Wallpaper</span>
-              {current && (
-                <motion.span
-                  className={styles.current}
-                  initial={{ opacity: 0, y: 5, scale: 0.84 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  transition={quickSpring}
-                >
-                  <CheckCircle2 size={12} />
-                  Current
-                </motion.span>
-              )}
+              <span>
+                Wallpaper
+                {current && (
+                  <>
+                    <i aria-hidden="true">·</i>
+                    <em>Current</em>
+                  </>
+                )}
+              </span>
             </div>
 
             <h2>{wallpaper.name}</h2>
@@ -246,8 +359,8 @@ export function WallpaperPreviewModal({
                 className={styles.delete}
                 type="button"
                 variants={actionItem}
-                whileHover={{ y: -2, scale: 1.02 }}
-                whileTap={{ scale: 0.9 }}
+                whileHover={{ y: -2, scale: 1.015 }}
+                whileTap={{ scale: 0.93 }}
                 transition={quickSpring}
                 onClick={onDelete}
               >
@@ -257,7 +370,7 @@ export function WallpaperPreviewModal({
             </motion.div>
 
             <span className={styles.hint}>
-              Press Enter to apply · Esc to close
+              ← / → browse · Enter apply · Esc close
             </span>
           </motion.aside>
         </AnimatePresence>

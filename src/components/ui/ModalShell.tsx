@@ -26,10 +26,17 @@ type Props = {
   children: ReactNode;
   label: string;
   onClose: () => void;
+  onDialogKeyDown?: (event: ReactKeyboardEvent<HTMLElement>) => boolean;
   wide?: boolean;
 };
 
-export function ModalShell({ children, label, onClose, wide = false }: Props) {
+export function ModalShell({
+  children,
+  label,
+  onClose,
+  onDialogKeyDown,
+  wide = false,
+}: Props) {
   const [closing, setClosing] = useState(false);
   const closeTimer = useRef<number | null>(null);
   const modalRef = useRef<HTMLElement | null>(null);
@@ -70,6 +77,12 @@ export function ModalShell({ children, label, onClose, wide = false }: Props) {
   }, []);
 
   function handleKeyDown(event: ReactKeyboardEvent<HTMLElement>) {
+    if (onDialogKeyDown?.(event)) {
+      event.preventDefault();
+      event.stopPropagation();
+      return;
+    }
+
     if (event.key === "Escape") {
       event.preventDefault();
       close();

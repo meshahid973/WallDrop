@@ -152,3 +152,17 @@ The renderer never reads or writes arbitrary files directly.
   for wallpaper actions and success feedback.
 - Component CSS consumes shared surface, radius and spacing tokens instead of
   introducing new near-black values.
+
+## Preview navigation and sizing
+
+- `App` snapshots the visible Home, Library or Favorites sequence when Preview
+  opens, so Previous and Next follow the collection the user was actually
+  browsing rather than the full library.
+- `WallpaperPreviewModal` owns adaptive landscape, ultrawide, balanced and
+  portrait layouts, keyboard navigation and immersive inspection state.
+- Neighboring originals are decoded through the existing wallpaper preload
+  cache before navigation.
+- `ModalShell` exposes a narrow dialog-key hook so immersive Preview can consume
+  Escape before the shared close behavior without duplicating modal logic.
+- The progressive image component owns only the thumbnail-to-original handoff;
+  Preview owns framing and shadows to prevent duplicate visual layers.
